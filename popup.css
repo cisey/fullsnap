@@ -334,3 +334,6 @@ kbd {
   font-size: 10.5px;
   font-family: inherit;
 }
+
+/* Avoid a flash of the wrong language on initial catalogue load. */
+html:not([data-i18n-ready]) body { visibility: hidden; }

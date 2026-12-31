@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FullSnap — Önizleme</title>
+  <title data-i18n="viewerTitle">FullSnap — Önizleme</title>
   <link rel="stylesheet" href="viewer.css" />
 </head>
 <body>
   <header class="toolbar">
     <div class="meta">
-      <img src="icons/icon48.png" alt="Logo" class="logo" />
+      <img src="icons/icon48.png" alt="Logo" data-i18n-alt="logoAlt" class="logo" />
       <div class="meta-text">
-        <h1 id="pageTitle">Yükleniyor...</h1>
+        <h1 id="pageTitle" data-i18n="statusLoading">Yükleniyor...</h1>
         <p id="metaInfo" class="meta-sub">—</p>
       </div>
     </div>
@@ -19,7 +19,7 @@
     <div class="controls">
       <div class="zoom-group">
         <button id="fitBtn" class="tool-btn active" title="Ekrana sığdır" data-i18n="viewerFit" data-i18n-title="titleFit">Sığdır</button>
-        <button id="actualBtn" class="tool-btn" title="Gerçek boyut" data-i18n-title="titleActual">%100</button>
+        <button id="actualBtn" class="tool-btn" title="Gerçek boyut" data-i18n="actualSize" data-i18n-title="titleActual">%100</button>
       </div>
 
       <button id="historyBtn" class="tool-btn" title="Son yakalamalar" data-i18n="viewerHistory" data-i18n-title="titleHistory">Son Yakalamalar</button>
@@ -57,7 +57,7 @@
       Görüntü bulunamadı veya süresi doldu. Yeni bir ekran görüntüsü almak için eklenti simgesine tıklayın.
     </div>
     <div id="previewStack" class="preview-stack">
-      <img id="previewImage" class="preview-img fit" alt="Tam sayfa ekran görüntüsü" />
+      <img id="previewImage" class="preview-img fit" alt="Tam sayfa ekran görüntüsü" data-i18n-alt="imageAlt" />
     </div>
   </main>
 

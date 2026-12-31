@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FullSnap — Tam Sayfa Ekran Görüntüsü</title>
+  <title data-i18n="popupTitle">FullSnap — Tam Sayfa Ekran Görüntüsü</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
   <div id="popupContent" class="container">
     <header class="header">
       <div class="brand">
-        <img src="icons/icon48.png" alt="Logo" class="logo" />
+        <img src="icons/icon48.png" alt="Logo" data-i18n-alt="logoAlt" class="logo" />
         <div>
           <h1>FullSnap</h1>
           <span class="subtitle" data-i18n="subtitle">Tam sayfa ekran görüntüsü ve PDF</span>
@@ -91,6 +91,13 @@
     </section>
 
     <section class="options">
+      <div class="option-row">
+        <label for="languageSelect" data-i18n="labelLanguage">Dil</label>
+        <select id="languageSelect" disabled>
+          <option value="tr">Türkçe</option>
+          <option value="en">English</option>
+        </select>
+      </div>
       <div class="option-row">
         <label for="formatSelect" data-i18n="labelFormat">Dosya Formatı</label>
         <select id="formatSelect">

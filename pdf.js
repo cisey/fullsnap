@@ -38,7 +38,7 @@ function canvasToJpegBytes(canvas, quality = 0.92) {
     canvas.toBlob(
       async (blob) => {
         if (!blob) {
-          reject(new Error(typeof t === 'function' ? t('errJpegConvert') : 'JPEG dönüşümü başarısız oldu.'));
+          reject(typeof localError === 'function' ? localError('errJpegConvert') : new Error('JPEG conversion failed.'));
           return;
         }
         const buffer = await blob.arrayBuffer();
@@ -347,7 +347,7 @@ async function makeStampJpeg(leftText, rightText, pxW, pxH) {
 
 function formatStampDate(ts) {
   try {
-    return new Date(ts).toLocaleString('tr-TR', {
+    return new Date(ts).toLocaleString(typeof languageLocale === 'function' ? languageLocale() : 'en-US', {
       day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
   } catch (_) {
@@ -504,7 +504,7 @@ async function createPdfFromImageParts(parts, options = {}) {
         }];
 
         if (stamp) {
-          const pageText = typeof t === 'function' ? t('pdfPageLabel', [String(k + 1), String(pageCount)]) : `Sayfa ${k + 1}/${pageCount}`;
+          const pageText = typeof t === 'function' ? t('pdfPageLabel', [String(k + 1), String(pageCount)]) : `Page ${k + 1}/${pageCount}`;
           const right = `${stampDate}   •   ${pageText}`;
           const stampBytes = await makeStampJpeg(stampText, right, STAMP_PX_W, stampPxH);
           images.push({

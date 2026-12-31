@@ -318,7 +318,7 @@
     "message": "Could not restore original."
   },
   "errLoadImage": {
-    "message": "Error loading image: $1"
+    "message": "Could not load image."
   },
   "statusStarting": {
     "message": "Starting..."
@@ -502,5 +502,35 @@
   },
   "titleEdRedo": {
     "message": "Redo (Ctrl+Y)"
+  },
+  "labelLanguage": {
+    "message": "Language"
+  },
+  "popupTitle": {
+    "message": "FullSnap — Full Page Screenshot"
+  },
+  "viewerTitle": {
+    "message": "FullSnap — Preview"
+  },
+  "statusLoading": {
+    "message": "Loading..."
+  },
+  "logoAlt": {
+    "message": "FullSnap logo"
+  },
+  "imageAlt": {
+    "message": "Full page screenshot"
+  },
+  "imagePartAlt": {
+    "message": "Full page screenshot (part $1)"
+  },
+  "actualSize": {
+    "message": "100%"
+  },
+  "percentage": {
+    "message": "$1%"
+  },
+  "errLanguageSave": {
+    "message": "Could not save language preference."
   }
 }

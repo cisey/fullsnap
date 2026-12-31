@@ -1,3 +1,4 @@
+const languageSelect = document.getElementById('languageSelect');
 const captureFullBtn = document.getElementById('captureFullBtn');
 const captureVisibleBtn = document.getElementById('captureVisibleBtn');
 const captureRegionBtn = document.getElementById('captureRegionBtn');
@@ -33,7 +34,7 @@ const ALLOWED_FILENAMES = new Set(['title-date', 'domain-date', 'date']);
 
 // PNG kayıpsız olduğu için kalite çubuğu yalnızca diğer formatlarda anlamlı
 function updateQualityUi() {
-  qualityValue.textContent = `%${qualitySlider.value}`;
+  qualityValue.textContent = t('percentage', [qualitySlider.value]);
   qualityRow.classList.toggle('hidden', formatSelect.value === 'png');
 }
 
@@ -134,6 +135,7 @@ function setBusy(busy, showCaptureControls = false) {
   captureRegionBtn.disabled = busy;
   captureElementBtn.disabled = busy;
   quickCopyBtn.disabled = busy;
+  languageSelect.disabled = busy;
   formatSelect.disabled = busy;
   qualitySlider.disabled = busy;
   delaySelect.disabled = busy;
@@ -176,13 +178,14 @@ function showInfo(msg) {
 function updateProgress(percent, text, canFinish) {
   progressBox.classList.remove('hidden');
   progressBar.style.width = `${percent}%`;
-  percentText.textContent = `${percent}%`;
+  percentText.textContent = t('percentage',[String(percent)]);
+  statusText.removeAttribute('data-i18n');
   statusText.textContent = text;
   // "Burada bitir" yalnızca bölüm bölüm yakalama sürerken anlamlıdır
   if (!finishBtn.classList.contains('hidden') && !finishSent) {
     finishBtn.disabled = typeof canFinish === 'boolean'
       ? !canFinish
-      : !String(text).startsWith('Bölüm yakalanıyor');
+      : true;
   }
 }
 
@@ -196,7 +199,7 @@ chrome.runtime.onMessage.addListener((message) => {
   } else if (message.type === 'CAPTURE_FAILED') {
     progressBox.classList.add('hidden');
     setBusy(false);
-    showError(message.error);
+    showError(t(message.errorKey || 'errCaptureGeneric', message.errorSubs));
   }
 });
 
@@ -208,7 +211,7 @@ finishBtn.addEventListener('click', async () => {
   try {
     const res = await chrome.runtime.sendMessage({ type: 'FINISH_CAPTURE' });
     if (!res || !res.ok) {
-      throw new Error((res && res.error) || t('errFinishEarlyFailed'));
+      throw localError(res?.errorKey || 'errFinishEarlyFailed', res?.errorSubs);
     }
   } catch (err) {
     finishSent = false;
@@ -216,7 +219,7 @@ finishBtn.addEventListener('click', async () => {
     chrome.runtime.sendMessage({ type: 'GET_STATUS' }).then((status) => {
       if (status?.isCapturing) updateProgress(status.percent, status.statusText, status.canFinish);
     }).catch(() => {});
-    showError(err.message || t('errFinishEarlyFailed'));
+    showError(localizedErrorMessage(err, 'errFinishEarlyFailed'));
   }
 });
 
@@ -225,7 +228,7 @@ cancelBtn.addEventListener('click', async () => {
   statusText.textContent = t('statusStopping');
   try {
     const res = await chrome.runtime.sendMessage({ type: 'CANCEL_CAPTURE' });
-    if (!res?.ok) throw new Error(res?.error);
+    if (!res?.ok) throw localError(res?.errorKey || 'errNoActiveCapture', res?.errorSubs);
   } catch (_) {
     progressBox.classList.add('hidden');
     setBusy(false);
@@ -276,14 +279,14 @@ async function startCapture(mode) {
     }
 
     if (!response || !response.ok) {
-      throw new Error(response?.error || t('msgCaptureError'));
+      throw localError(response?.errorKey || 'msgCaptureError', response?.errorSubs);
     }
 
     updateProgress(100, t('msgPreviewOpened'));
     cancelBtn.classList.add('hidden');
   } catch (err) {
     progressBox.classList.add('hidden');
-    showError(err.message || t('errUnexpected'));
+    showError(localizedErrorMessage(err, 'errUnexpected'));
   } finally {
     setBusy(false);
   }
@@ -305,13 +308,13 @@ quickCopyBtn.addEventListener('click', async () => {
       }
     });
     if (!res || !res.ok || !res.dataUrl) {
-      throw new Error((res && res.error) || t('errCaptureVisibleFailed'));
+      throw localError(res?.errorKey || 'errCaptureVisibleFailed', res?.errorSubs);
     }
     const blob = await (await fetch(res.dataUrl)).blob();
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     showInfo(t('msgCopied'));
   } catch (err) {
-    showError(err.message || t('msgCopyFailed'));
+    showError(localizedErrorMessage(err, 'msgCopyFailed'));
   } finally {
     setBusy(false);
   }
@@ -320,12 +323,27 @@ historyLink.addEventListener('click', () => {
   chrome.tabs.create({ url: chrome.runtime.getURL('viewer.html') });
 });
 
-loadPreferences();
-
-chrome.runtime.sendMessage({ type: 'GET_STATUS' }).then((res) => {
-  if (res && res.isCapturing) {
-    setBusy(true, true);
-    finishBtn.classList.toggle('hidden', res.mode !== 'full');
-    updateProgress(res.percent || 10, res.statusText || t('statusContinuing'), Boolean(res.canFinish));
-  }
-}).catch(() => {});
+languageSelect.addEventListener('change', async () => {
+  languageSelect.disabled = true;
+  try { await setLanguage(languageSelect.value); }
+  catch (_) { languageSelect.value = getLanguage(); showError(t('errLanguageSave')); }
+  finally { languageSelect.disabled = captureFullBtn.disabled; }
+});
+onLanguageChange(language => {
+  languageSelect.value = language;
+  updateQualityUi();
+  clearMessages();
+});
+languageReady.then(async () => {
+  languageSelect.value = getLanguage();
+  await loadPreferences();
+  try {
+    const res = await chrome.runtime.sendMessage({type:'GET_STATUS'});
+    if (res?.isCapturing) {
+      setBusy(true,true);
+      finishBtn.classList.toggle('hidden', res.mode !== 'full');
+      updateProgress(res.percent || 10, res.statusText || t('statusContinuing'), Boolean(res.canFinish));
+    }
+  } catch (_) {}
+  languageSelect.disabled = captureFullBtn.disabled;
+});

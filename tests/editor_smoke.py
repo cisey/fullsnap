@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory(prefix="fullsnap-editor-") as profile, sync_pla
         page.goto(f"chrome-extension://{extension}/viewer.html?id=synthetic-editor")
         page.locator("#editBtn").click()
         page.locator("#editorCanvas").wait_for(state="visible")
-        page.wait_for_function("ed && ed.base.width === 800")
+        page.wait_for_function("() => ed && ed.base.width === 800")
         assert page.locator('[data-tool="pen"]').get_attribute("aria-pressed") == "true"
         assert page.locator('[data-tool="pen"]').inner_text() == "Kalem"
         assert page.locator('#editorTools [data-tool]').count() == 9
@@ -141,14 +141,14 @@ with tempfile.TemporaryDirectory(prefix="fullsnap-editor-") as profile, sync_pla
         page.locator("#edRedoBtn").click()
         assert page.evaluate("ed.state.frame") == "dark"
         page.evaluate("chrome.storage.local.set({uiLanguage:'en'})")
-        page.wait_for_function("document.documentElement.lang==='en'")
+        page.wait_for_function("() => document.documentElement.lang==='en'")
         assert page.locator('[data-tool="pen"]').inner_text()=="Pen"
         assert page.locator('[data-color="#2563eb"]').get_attribute("aria-label")=="Blue"
         if os.environ.get("EDITOR_SCREENSHOT"):
             page.screenshot(path=os.environ["EDITOR_SCREENSHOT"])
         page.locator("#edApplyBtn").click()
         page.locator("#editor").wait_for(state="hidden")
-        page.wait_for_function("currentRecord && currentRecord.original")
+        page.wait_for_function("() => currentRecord && currentRecord.original")
         result=page.evaluate("""async () => {
             const r=await getCaptureRecord('synthetic-editor');
             const b=await createImageBitmap(r.blob);
@@ -163,10 +163,12 @@ with tempfile.TemporaryDirectory(prefix="fullsnap-editor-") as profile, sync_pla
         print("PASS crop, frame, frame undo/redo, live EN, apply stored real PNG")
         # Restore and exercise actual-size scrolling at narrow viewport.
         page.once("dialog",lambda d:d.accept())
-        page.locator("#restoreBtn").click()
-        page.wait_for_function("currentRecord && !currentRecord.original")
+        with page.expect_navigation():
+            page.locator("#restoreBtn").click()
+        page.locator("#restoreBtn").wait_for(state="hidden")
+        page.wait_for_function("() => currentRecord && !currentRecord.original")
         page.set_viewport_size({"width":390,"height":844})
-        page.locator("#editBtn").click();page.wait_for_function("ed && ed.base.width===800")
+        page.locator("#editBtn").click();page.wait_for_function("() => ed && ed.base.width===800")
         assert page.locator('[data-tool="pen"]').get_attribute("aria-pressed")=="true"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator('[data-ed-zoom="actual"]').click()

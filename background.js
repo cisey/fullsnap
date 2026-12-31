@@ -12,7 +12,8 @@ let finishRequested = false; // "Burada bitir ve kaydet": o ana kadar yakalanan�
 let loopActive = false;      // Kaydırarak yakalama döngüsü çalışıyor mu
 let currentMode = '';
 let lastPercent = 0;
-let lastStatusText = '';
+let lastStatusKey = '';
+let lastStatusSubs;
 const globalLastCaptureTime = { value: 0 };
 const sleepAborters = new Set();
 const sleepWakers = new Set();
@@ -20,17 +21,29 @@ const sleepWakers = new Set();
 class CaptureCancelledError extends Error {
   constructor() {
     super(t('errCancelledByUser'));
+    this.localizedKey = 'errCancelledByUser';
     this.code = 'CANCELLED';
   }
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!['GET_STATUS','CANCEL_CAPTURE','FINISH_CAPTURE','QUICK_COPY_VISIBLE','START_CAPTURE'].includes(message?.type)) return false;
+  languageReady.then(() => handleRuntimeMessage(message,sender,sendResponse)).catch(() => sendResponse(errorResponse(null,'errUnexpected')));
+  return true;
+});
+function errorResponse(err, fallbackKey) {
+  if (err && !err.localizedKey) console.warn(err);
+  const errorKey = err?.localizedKey || fallbackKey;
+  const errorSubs = err?.localizedSubs;
+  return {ok:false, error:t(errorKey,errorSubs), errorKey, errorSubs};
+}
+function handleRuntimeMessage(message, sender, sendResponse) {
   if (message.type === 'GET_STATUS') {
     sendResponse({
       isCapturing,
       mode: currentMode,
       percent: lastPercent,
-      statusText: lastStatusText,
+      statusText: lastStatusKey ? t(lastStatusKey,lastStatusSubs) : '',
       canFinish: loopActive
     });
     return false;
@@ -38,7 +51,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === 'CANCEL_CAPTURE') {
     if (!isCapturing) {
-      sendResponse({ ok: false, error: t('errNoActiveCapture') });
+      sendResponse(errorResponse(null, 'errNoActiveCapture'));
       return false;
     }
     cancelRequested = true;
@@ -54,7 +67,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === 'FINISH_CAPTURE') {
     if (!isCapturing || !loopActive) {
-      sendResponse({ ok: false, error: t('errCannotFinish') });
+      sendResponse(errorResponse(null, 'errCannotFinish'));
       return false;
     }
     finishRequested = true;
@@ -68,18 +81,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === 'QUICK_COPY_VISIBLE') {
     if (isCapturing) {
-      sendResponse({ ok: false, error: t('errAlreadyCapturing') });
+      sendResponse(errorResponse(null, 'errAlreadyCapturing'));
       return false;
     }
     captureVisibleDataUrl(message.options || {})
       .then((res) => sendResponse({ ok: true, ...res }))
-      .catch((err) => sendResponse({ ok: false, error: err.message || t('errCaptureVisibleFailed') }));
+      .catch((err) => sendResponse(errorResponse(err, 'errCaptureVisibleFailed')));
     return true;
   }
 
   if (message.type === 'START_CAPTURE') {
     if (isCapturing) {
-      sendResponse({ ok: false, error: t('errAlreadyCapturing') });
+      sendResponse(errorResponse(null, 'errAlreadyCapturing'));
       return false;
     }
 
@@ -89,40 +102,47 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (err && err.code === 'CANCELLED') {
           sendResponse({ ok: false, cancelled: true, error: err.message });
         } else {
-          sendResponse({ ok: false, error: err.message || t('errCaptureGeneric') });
+          sendResponse(errorResponse(err, 'errCaptureGeneric'));
         }
       });
 
     return true; // Asenkron yanıt
   }
-});
+}
 
 // ---- Sağ tık menüsü ----
 const MENU_ITEMS = [
-  { id: 'ts-full', titleKey: 'menuFull', title: 'Tam Sayfayı Yakala', mode: 'full' },
-  { id: 'ts-visible', titleKey: 'menuVisible', title: 'Görünür Alanı Yakala', mode: 'visible' },
-  { id: 'ts-region', titleKey: 'menuRegion', title: 'Seçili Alanı Yakala', mode: 'region' },
-  { id: 'ts-element', titleKey: 'menuElement', title: 'HTML Öğesini Yakala', mode: 'element' },
-  { id: 'ts-copy-visible', titleKey: 'menuCopyVisible', title: 'Görünür Alanı Panoya Kopyala', mode: 'copy-visible' }
+  { id: 'ts-full', titleKey: 'menuFull', mode: 'full' },
+  { id: 'ts-visible', titleKey: 'menuVisible', mode: 'visible' },
+  { id: 'ts-region', titleKey: 'menuRegion', mode: 'region' },
+  { id: 'ts-element', titleKey: 'menuElement', mode: 'element' },
+  { id: 'ts-copy-visible', titleKey: 'menuCopyVisible', mode: 'copy-visible' }
 ];
 const DEFAULT_PREFS = {
   format: 'png', quality: 92, hideFixed: true, hideBanners: false, maskSensitive: false, autoDownload: true, waitLazy: false, pdfStamp: false, delay: 0, filenamePattern: 'title-date'
 };
 const MENU_FORMATS = ['png', 'jpeg', 'webp', 'pdf', 'pdf-single'];
 
+let menuQueue = Promise.resolve();
 function createContextMenus() {
-  const ignoreError = () => void chrome.runtime.lastError;
-  chrome.contextMenus.removeAll(() => {
+  menuQueue = menuQueue.catch(() => {}).then(async () => {
+    await languageReady;
+    await new Promise(resolve => chrome.contextMenus.removeAll(() => {
+      void chrome.runtime.lastError;
+      resolve();
+    }));
+    const ignoreError = () => void chrome.runtime.lastError;
     chrome.contextMenus.create({ id: 'ts-root', title: 'FullSnap', contexts: ['all'] }, ignoreError);
     for (const item of MENU_ITEMS) {
-      const label = (typeof t === 'function' ? t(item.titleKey) : '') || item.title;
-      chrome.contextMenus.create({ id: item.id, parentId: 'ts-root', title: label, contexts: ['all'] }, ignoreError);
+      chrome.contextMenus.create({ id:item.id, parentId:'ts-root', title:t(item.titleKey), contexts:['all'] }, ignoreError);
     }
+    await chrome.action.setTitle({title:t('actionTitle')});
   });
+  return menuQueue;
 }
-
 chrome.runtime.onInstalled.addListener(createContextMenus);
 chrome.runtime.onStartup.addListener(createContextMenus);
+onLanguageChange(() => { createContextMenus().catch(console.warn); });
 
 // Popup kapalıyken durumu eklenti simgesinde kısaca göster (örn. "!" = bu sayfa yakalanamıyor)
 function flashBadge(text, color) {
@@ -135,6 +155,7 @@ function flashBadge(text, color) {
 
 // Sağ tık menüsünden yakalama: popup'ta en son kaydedilen ayarlar kullanılır
 async function captureFromMenu(menuItemId, targetTab) {
+  await languageReady;
   const item = MENU_ITEMS.find((m) => m.id === menuItemId);
   if (!item) return;
   if (isCapturing) {
@@ -283,9 +304,11 @@ function sleepAbortable(ms) {
   });
 }
 
-function sendProgress(percent, statusText) {
+function sendProgress(percent, key, subs) {
   lastPercent = percent;
-  lastStatusText = statusText;
+  lastStatusKey = key;
+  lastStatusSubs = subs;
+  const statusText = t(key, subs);
   const badgeText = percent >= 100 ? '✓' : `${percent}%`;
   chrome.action.setBadgeText({ text: badgeText });
   chrome.action.setBadgeBackgroundColor({ color: percent >= 100 ? '#10b981' : '#2563eb' });
@@ -378,7 +401,7 @@ function watchCaptureTab(tab) {
   return {
     async check() {
       const [active] = await chrome.tabs.query({ windowId: tab.windowId, active: true });
-      if (invalidated || active?.id !== tab.id) throw new Error(t('errCaptureTabChanged'));
+      if (invalidated || active?.id !== tab.id) throw localError('errCaptureTabChanged');
     },
     close() {
       chrome.tabs.onActivated.removeListener(onActivated);
@@ -390,14 +413,14 @@ function watchCaptureTab(tab) {
 
 async function captureVisibleDataUrl(options = {}) {
   const { hideBanners = false, maskSensitive = false, targetTab = null } = options;
-  if (isCapturing || isQuickCopying) throw new Error(t('errAlreadyCapturing'));
+  if (isCapturing || isQuickCopying) throw localError('errAlreadyCapturing');
   isQuickCopying = true;
   let tab;
   let target;
   try {
     tab = targetTab?.id ? targetTab : (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
-    if (!tab?.id) throw new Error(t('errNoActiveTab'));
-    if (isRestrictedUrl(tab.url)) throw new Error(t('errRestrictedUrl'));
+    if (!tab?.id) throw localError('errNoActiveTab');
+    if (isRestrictedUrl(tab.url)) throw localError('errRestrictedUrl');
     target = watchCaptureTab(tab);
     await target.check();
     if (hideBanners) {
@@ -445,7 +468,7 @@ async function readSensitiveFields(tabId) {
     }
     return data;
   } catch (err) {
-    throw new Error(t('errCaptureMaskFailed'), { cause: err });
+    throw localError('errCaptureMaskFailed');
   }
 }
 
@@ -500,7 +523,7 @@ async function captureFrame(tab, target, lastCaptureTimeRef, maskSensitive, stop
       bitmap.close();
     }
   } catch (err) {
-    throw new Error(t('errCaptureMaskFailed'), { cause: err });
+    throw localError('errCaptureMaskFailed');
   } finally {
     await target.check();
     throwIfCancelled();
@@ -599,7 +622,7 @@ function pickRegionInPage(hintText) {
     overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;cursor:crosshair;background:rgba(15,23,42,0.35);user-select:none;-webkit-user-select:none;touch-action:none;';
 
     const hint = document.createElement('div');
-    hint.textContent = hintText || 'Yakalanacak alanı sürükleyerek seçin (kenarlara gidince kayar)  •  Esc: iptal';
+    hint.textContent = hintText || '';
     hint.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#0f172a;color:#f8fafc;font:600 13px -apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;';
 
     const box = document.createElement('div');
@@ -738,7 +761,7 @@ function pickElementInPage(hintText) {
     overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;';
 
     const hint = document.createElement('div');
-    hint.textContent = hintText || 'Yakalanacak öğenin üzerine gelip tıklayın  •  ↑/↓: Üst/Alt öğe  •  Esc: İptal';
+    hint.textContent = hintText || '';
     hint.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#0f172a;color:#f8fafc;font:600 13px -apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;';
 
     const highlight = document.createElement('div');
@@ -1254,14 +1277,15 @@ async function handleCapture(options = {}) {
   } = options;
   const pdfStampEnabled = Boolean(pdfStamp);
 
-  if (isCapturing || isQuickCopying) throw new Error(t('errAlreadyCapturing'));
+  if (isCapturing || isQuickCopying) throw localError('errAlreadyCapturing');
   isCapturing = true;
   cancelRequested = false;
   finishRequested = false;
   loopActive = false;
   currentMode = mode;
   lastPercent = 0;
-  lastStatusText = '';
+  lastStatusKey = '';
+  lastStatusSubs = undefined;
   const lastCaptureTimeRef = globalLastCaptureTime;
   let tab;
   let target;
@@ -1269,22 +1293,22 @@ async function handleCapture(options = {}) {
 
   try {
     tab = targetTab?.id ? targetTab : (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
-    if (!tab?.id) throw new Error(t('errNoActiveTab'));
-    if (isRestrictedUrl(tab.url)) throw new Error(t('errRestrictedUrl'));
+    if (!tab?.id) throw localError('errNoActiveTab');
+    if (isRestrictedUrl(tab.url)) throw localError('errRestrictedUrl');
     target = watchCaptureTab(tab);
     await target.check();
 
     // Seçili alan veya HTML öğesi modu: önce seçim yap, sonra (varsa) gecikme geri sayımı
     let region = null;
     if (mode === 'region') {
-      sendProgress(2, t('statusPickRegion'));
+      sendProgress(2, 'statusPickRegion');
       region = await runPagePicker(tab.id, pickRegionInPage, '__ts_region_overlay', t('hintRegionPicker'));
       throwIfCancelled();
       if (!region) {
         throw new CaptureCancelledError();
       }
     } else if (mode === 'element') {
-      sendProgress(2, t('statusPickElement'));
+      sendProgress(2, 'statusPickElement');
       region = await runPagePicker(tab.id, pickElementInPage, '__ts_element_overlay', t('hintElementPicker'));
       throwIfCancelled();
       if (!region) {
@@ -1295,12 +1319,12 @@ async function handleCapture(options = {}) {
     // Gecikmeli yakalama: açılır menü / hover gibi durumları hazırlamak için geri sayım
     const waitSec = Math.max(0, Math.min(10, Math.floor(Number(delaySec) || 0)));
     for (let s = waitSec; s > 0; s--) {
-      sendProgress(2, t('statusDelayPrepare', [String(s)]));
+      sendProgress(2, 'statusDelayPrepare', [String(s)]);
       chrome.action.setBadgeText({ text: String(s) });
       await sleepAbortable(1000);
     }
 
-    sendProgress(5, t('statusPagePreparing'));
+    sendProgress(5, 'statusPagePreparing');
     await target.check();
     throwIfCancelled();
 
@@ -1313,7 +1337,7 @@ async function handleCapture(options = {}) {
 
     // Seçili alan veya HTML öğesi modu
     if (mode === 'region' || mode === 'element') {
-      sendProgress(40, mode === 'element' ? t('statusCapturingElement') : t('statusCapturingRegion'));
+      sendProgress(40, mode === 'element' ? 'statusCapturingElement' : 'statusCapturingRegion');
       const { canvas, links } = await captureDocumentRect(tab, region, {
         hideFixed,
         maskSensitive,
@@ -1337,7 +1361,7 @@ async function handleCapture(options = {}) {
 
     // Görünür alan modu
     if (mode === 'visible') {
-      sendProgress(40, t('statusCapturingVisible'));
+      sendProgress(40, 'statusCapturingVisible');
       const blob = await captureFrame(tab, target, lastCaptureTimeRef, maskSensitive);
       const bitmap = await createImageBitmap(blob);
       throwIfCancelled();
@@ -1526,7 +1550,7 @@ async function handleCapture(options = {}) {
     throwIfCancelled();
 
     if (!metrics || !metrics.viewportHeight || !metrics.stepHeight) {
-      throw new Error(t('errPageSizeFailed'));
+      throw localError('errPageSizeFailed');
     }
 
     const { isContainer, totalHeight, viewportHeight, containerTop, stepHeight, dpr } = metrics;
@@ -1557,7 +1581,7 @@ async function handleCapture(options = {}) {
       const maxScrollY = Math.max(0, contentHeight - stepHeight);
       const estimated = Math.max(i + 1, Math.ceil(maxScrollY / effectiveStep) + 1);
       const pct = Math.min(85, Math.round(((i + 0.5) / estimated) * 80) + 5);
-      sendProgress(pct, t('statusCapturingSection', [String(i + 1), String(estimated)]));
+      sendProgress(pct, 'statusCapturingSection', [String(i + 1), String(estimated)]);
 
       await waitForCaptureSlot(lastCaptureTimeRef);
       await target.check();
@@ -1744,7 +1768,7 @@ async function handleCapture(options = {}) {
     loopActive = false;
 
     throwIfCancelled();
-    sendProgress(90, t('statusStitching'));
+    sendProgress(90, 'statusStitching');
 
     const sliceBitmap = (idx) => createImageBitmap(slices[idx].blob);
 
@@ -1760,7 +1784,7 @@ async function handleCapture(options = {}) {
     const bottomChromePx = isContainer ? Math.max(0, frameHeightPx - cropTopPx - cropHeightPx) : 0;
 
     // 1. geçiş: ardışık kareler arasındaki GERÇEK kayma miktarını görüntülerden ölç
-    sendProgress(91, t('statusAligning'));
+    sendProgress(91, 'statusAligning');
     const offsets = [0];
     let prevGray = null;
     for (let i = 0; i < slices.length; i++) {
@@ -1880,7 +1904,7 @@ async function handleCapture(options = {}) {
     for (let p = 0; p < partCount; p++) {
       throwIfCancelled();
       if (partCount > 1) {
-        sendProgress(92 + Math.round((p / partCount) * 3), t('statusPreparingPart', [String(p + 1), String(partCount)]));
+        sendProgress(92 + Math.round((p / partCount) * 3), 'statusPreparingPart', [String(p + 1), String(partCount)]);
       }
       const partTop = p * partHeight;
       const partH = Math.min(partHeight, totalPx - partTop);
@@ -1984,15 +2008,16 @@ async function handleCapture(options = {}) {
     loopActive = false;
     currentMode = '';
     lastPercent = 0;
-    lastStatusText = '';
+    lastStatusKey = '';
+    lastStatusSubs = undefined;
     sleepAborters.clear();
     sleepWakers.clear();
     clearBadgeSoon(2000);
     if (captureError?.code === 'CANCELLED') {
       notifyCancelled();
     } else if (captureError) {
-      const error = captureError.message || t('errCaptureGeneric');
-      chrome.runtime.sendMessage({ type: 'CAPTURE_FAILED', error }).catch(() => {});
+      const response = errorResponse(captureError, 'errCaptureGeneric');
+      chrome.runtime.sendMessage({ type: 'CAPTURE_FAILED', ...response }).catch(() => {});
     }
   }
 }
@@ -2029,7 +2054,7 @@ async function canvasToPart(canvas, info) {
 // Tek canvas (görünür alan / seçili alan) veya hazır parça listesi (tam sayfa) ile önizleme sekmesini açar
 async function finalizeAndOpenViewer({ canvas, parts, thumb, links = null, tab, format, quality, autoDownload, pdfStamp = false, filenamePattern = 'title-date', truncated, partial = false }) {
   throwIfCancelled();
-  sendProgress(96, t('statusPreparingFile'));
+  sendProgress(96, 'statusPreparingFile');
 
   const info = getFormatInfo(format, quality);
   const { mimeType, ext, safeQuality } = info;
@@ -2076,7 +2101,7 @@ async function finalizeAndOpenViewer({ canvas, parts, thumb, links = null, tab, 
   await pruneOldCaptures(10);
   throwIfCancelled();
 
-  sendProgress(100, t('statusDone'));
+  sendProgress(100, 'statusDone');
 
   const viewerUrl = chrome.runtime.getURL(`viewer.html?id=${encodeURIComponent(id)}`);
   await chrome.tabs.create({ url: viewerUrl });

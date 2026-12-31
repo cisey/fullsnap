@@ -318,7 +318,7 @@
     "message": "Orijinale dönülemedi."
   },
   "errLoadImage": {
-    "message": "Görüntü yüklenirken hata oluştu: $1"
+    "message": "Görüntü yüklenemedi."
   },
   "statusStarting": {
     "message": "Başlatılıyor..."
@@ -502,5 +502,35 @@
   },
   "titleEdRedo": {
     "message": "Yinele (Ctrl+Y)"
+  },
+  "labelLanguage": {
+    "message": "Dil"
+  },
+  "popupTitle": {
+    "message": "FullSnap — Tam Sayfa Ekran Görüntüsü"
+  },
+  "viewerTitle": {
+    "message": "FullSnap — Önizleme"
+  },
+  "statusLoading": {
+    "message": "Yükleniyor..."
+  },
+  "logoAlt": {
+    "message": "FullSnap logosu"
+  },
+  "imageAlt": {
+    "message": "Tam sayfa ekran görüntüsü"
+  },
+  "imagePartAlt": {
+    "message": "Tam sayfa ekran görüntüsü (parça $1)"
+  },
+  "actualSize": {
+    "message": "%100"
+  },
+  "percentage": {
+    "message": "%$1"
+  },
+  "errLanguageSave": {
+    "message": "Dil tercihi kaydedilemedi."
   }
 }

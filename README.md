@@ -1,27 +1,31 @@
-<div align="center">
-
-<img src="icons/icon128.png" width="88" height="88" alt="FullSnap logo">
-
 # FullSnap
+
+**Dil / Language:** [Türkçe](#tr) | [English](#en)
+
+---
+
+<div align="center">
+  <img src="icons/icon128.png" width="88" height="88" alt="FullSnap logo">
+
+  ![Version](https://img.shields.io/badge/version-1.6.1-2563eb)
+  ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4)
+  ![License](https://img.shields.io/badge/license-MIT-16a34a)
+  ![Local processing](https://img.shields.io/badge/processing-local-0f766e)
+</div>
+
+<a id="tr"></a>
+
+## Türkçe
 
 **Ekranın görünen kısmıyla yetinmeyin.**
 
 Tam sayfa ekran görüntüsü, seçili alan, HTML öğesi ve PDF yakalama eklentisi.
 
-![Version](https://img.shields.io/badge/version-1.6.0-2563eb)
-![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4)
-![License](https://img.shields.io/badge/license-MIT-16a34a)
-![Local processing](https://img.shields.io/badge/processing-local-0f766e)
-
-[Özellikler](#özellikler) · [Kurulum](#kurulum) · [Gizlilik](#gizlilik-ve-izinler) · [English](#english)
-
-</div>
-
 <div align="center">
-  <img src="docs/popup.png" alt="FullSnap 1.6 gerçek yakalama menüsü" width="320">
+  <img src="docs/popup-tr.png" alt="FullSnap 1.6.1 gerçek Türkçe yakalama menüsü" width="320">
 </div>
 
-## Özellikler
+### Özellikler
 
 | Yakalama | Düzenleme ve çıktı |
 | --- | --- |
@@ -32,9 +36,9 @@ Tam sayfa ekran görüntüsü, seçili alan, HTML öğesi ve PDF yakalama eklent
 
 **Ücretsiz · Reklamsız · Filigransız · Hesap gerektirmez**
 
-Türkçe ve İngilizce arayüz; açık/koyu sistem temasına uyum. Uzun sayfalarda görüntüleri bölümlere ayırarak birleştirir; tarayıcı ve sayfa yapısına bağlı sınırlar aşağıdadır.
+Tarayıcı dilinden bağımsız, tercihlerdeki **Dil** menüsünden seçilebilen ve cihazda saklanan Türkçe/İngilizce arayüz; açık/koyu sistem temasına uyum. Uzun sayfalarda görüntüleri bölümlere ayırarak birleştirir; tarayıcı ve sayfa yapısına bağlı sınırlar aşağıdadır.
 
-## Kurulum
+### Kurulum
 
 FullSnap açık kaynaklı, Manifest V3 kullanan Chrome eklentisidir. Chromium tabanlı tarayıcılar için tasarlanmıştır.
 
@@ -45,16 +49,18 @@ FullSnap açık kaynaklı, Manifest V3 kullanan Chrome eklentisidir. Chromium ta
 
 Edge'de benzer kurulum ekranı `edge://extensions/` adresindedir. Diğer Chromium tarayıcılarının desteği sürümlerine göre değişebilir. Chrome Web Mağazası'nda yayımlandığı iddia edilmemektedir.
 
-## Kullanım
+### Kullanım
 
 1. Yakalayacağın web sayfasını aç.
 2. FullSnap simgesine tıkla veya **Alt + Shift + S** kısayolunu kullan.
 3. Dosya biçimini seç ve tam sayfa/görünür alan/seçili alan/HTML öğesi modlarından birini başlat.
 4. Önizlemede görüntüyü incele, gerektiğinde düzenle, kaydet veya panoya kopyala.
 
+Dil tercihini yakalama menüsünde **Dil** alanından değiştir. Önizleme, sağ tıklama menüsü ve yakalama mesajları aynı dili kullanır.
+
 Uzun yakalamayı bırakmak için **Yakalamayı İptal Et**, o ana kadar alınan görüntüyü kaydetmek için **Burada Bitir ve Kaydet** seçeneklerini kullan.
 
-## Gizlilik ve izinler
+### Gizlilik ve izinler
 
 Yakalama, birleştirme, düzenleme ve PDF üretimi tarayıcıda gerçekleşir. Uygulamada hesap açma, reklam veya ekran görüntülerini bir sunucuya gönderme özelliği bulunmaz. Yakalama geçmişi IndexedDB'de, tercihler tarayıcının yerel depolamasında saklanır.
 
@@ -63,19 +69,19 @@ Yakalama, birleştirme, düzenleme ve PDF üretimi tarayıcıda gerçekleşir. U
 | `activeTab` | Kullanıcının seçtiği aktif sekmeyi yakalamak |
 | `scripting` | Sayfayı kaydırmak, alan/öğe seçmek ve geçici görsel değişiklikler yapmak |
 | `downloads` | PNG, JPEG, WebP veya PDF dosyasını kaydetmek |
-| `storage` | Biçim, kalite ve diğer kullanıcı tercihlerini hatırlamak |
+| `storage` | Dil, biçim, kalite ve diğer kullanıcı tercihlerini hatırlamak |
 | `contextMenus` | Sağ tıklama menüsünden yakalamayı başlatmak |
 
 Otomatik maskeleme her hassas bilgiyi algılayamayabilir. Paylaşmadan önce çıktıdaki kişisel bilgileri ve PDF'ye eklenen bağlantı/adresi kontrol et. Orijinal yakalama yerel geçmişte saklanabilir.
 
-## Sınırlamalar
+### Sınırlamalar
 
 - Chrome güvenlik kuralları nedeniyle sistem sayfaları ve Chrome Web Mağazası gibi bazı sayfalar yakalanamaz.
 - Toplam yakalama yüksekliği yaklaşık 160.000 piksel ile sınırlıdır. Çok büyük görüntüler parçalı olabilir; bu görüntülerde düzenleme ve kopyalama sınırlamaları vardır.
 - Dinamik, sonsuz kaydırmalı ya da karmaşık iç kaydırma alanı olan sayfalarda sonuçlar değişebilir.
-- Bu depo, gerçek kullanımda olan v1.6 kaynaklarının taşınmasıdır; her Chromium tarayıcısında ayrı kabul testi yapıldığı anlamına gelmez.
+- Sürüm 1.6.1, gerçek kullanımda olan v1.6 kaynaklarına dil seçimi ekler; her Chromium tarayıcısında ayrı kabul testi yapıldığı anlamına gelmez. Tarayıcının yönettiği eklenti adı ve kısayol ayarları manifestin tarayıcı dilini izler.
 
-## Kaynak yapısı
+### Kaynak yapısı
 
 ```text
 manifest.json        Manifest V3 ve izinler
@@ -84,16 +90,99 @@ popup.*              Yakalama menüsü ve tercihler
 viewer.*             Önizleme, düzenleme ve dışa aktarma
 pdf.js               Yerel PDF oluşturucu
 db.js                IndexedDB yakalama geçmişi
+i18n.js              Dil tercihi ve çeviri yükleyicisi
 _locales/            Türkçe ve İngilizce çeviriler
 icons/               Eklenti simgeleri
 ```
 
+### Lisans
+
+[MIT](LICENSE) · © 2026 cisey
+
+---
+
+<a id="en"></a>
+
 ## English
 
-**FullSnap** is a free, open-source Chromium extension for full-page, visible-area, region and HTML-element screenshots. Capture and edit images locally, export PNG / JPEG / WebP or A4 / single-page PDF, and use the optional privacy masking and capture controls. No account, ads or watermark.
+**See more than just the visible screen.**
 
-Install by downloading and extracting the source ZIP, opening `chrome://extensions/`, enabling Developer mode, then selecting **Load unpacked** and the folder containing `manifest.json`. The software is provided under the MIT license. Restricted browser pages and exceptionally long or dynamic pages may have capture limitations.
+Full-page screenshot, selected area, HTML element and PDF capture extension.
 
-## Lisans / License
+<div align="center">
+  <img src="docs/popup-en.png" alt="FullSnap 1.6.1 real English capture menu" width="320">
+</div>
+
+### Features
+
+| Capture | Editing and export |
+| --- | --- |
+| Full page, visible area, selected region or HTML element | PNG, JPEG, WebP and PDF (A4 or single page) |
+| Manage scrolling content and fixed menus | Clickable links in PDFs and optional date/URL |
+| Capture with a 3- or 5-second delay; cancel or finish early | Crop, blur, arrows, boxes, highlights, magnifier, text and step numbers |
+| Optional cookie-banner hiding and form-field masking | Copy to clipboard, frame, last 10 captures and restore original |
+
+**Free · No ads · No watermark · No account required**
+
+Turkish/English interface selectable from **Language** in preferences, independent of the browser language and stored on the device; supports light/dark system themes. Long pages are stitched from image sections, subject to limits imposed by the browser and page structure.
+
+### Installation
+
+FullSnap is an open-source Chrome extension using Manifest V3. It is designed for Chromium-based browsers.
+
+1. [Download source ZIP](https://github.com/cisey/fullsnap/archive/refs/heads/main.zip) and extract it to a separate folder.
+2. Open `chrome://extensions/` in Chrome.
+3. Enable **Developer mode**; select **Load unpacked**, then choose the folder containing `manifest.json`.
+4. Pin FullSnap to the toolbar.
+
+Edge has a similar installation screen at `edge://extensions/`. Support in other Chromium browsers can vary by version. No claim is made that FullSnap is published in the Chrome Web Store.
+
+### Usage
+
+1. Open the web page to capture.
+2. Click the FullSnap icon or use **Alt + Shift + S**.
+3. Select the file format and start one of the full-page/visible-area/selected-area/HTML-element modes.
+4. Inspect the preview, edit if needed, save or copy to clipboard.
+
+Change the language preference in the capture menu under **Language**. The preview, context menu and capture messages use the same language.
+
+Use **Cancel Capture** to stop a long capture, or **Finish Here & Save** to save the image captured so far.
+
+### Privacy and permissions
+
+Capture, stitching, editing and PDF generation take place in the browser. The extension does not require accounts, display advertisements or upload screenshots to a server. Capture history is stored in IndexedDB; preferences are stored in the browser's local storage.
+
+| Permission | Why? |
+| --- | --- |
+| `activeTab` | Capture the active tab selected by the user |
+| `scripting` | Scroll pages, select regions/elements and make temporary visual changes |
+| `downloads` | Save PNG, JPEG, WebP or PDF files |
+| `storage` | Remember language, format, quality and other user preferences |
+| `contextMenus` | Start a capture from the right-click menu |
+
+Automatic masking may not detect all sensitive information. Before sharing, review personal details and any links/URLs included in the PDF. The original capture may remain in local history.
+
+### Limitations
+
+- Chrome security rules prohibit captures of some pages, such as system pages and the Chrome Web Store.
+- Total capture height is limited to approximately 160,000 pixels. Very large images may be split into parts with editing and copying limitations.
+- Results vary for dynamic, infinite-scroll or complex nested-scroll pages.
+- Version 1.6.1 adds language selection to the v1.6 sources in real use; this does not mean that every Chromium browser has been independently acceptance-tested. The browser-managed extension name and shortcut settings follow the manifest's browser locale.
+
+### Source layout
+
+```text
+manifest.json        Manifest V3 and permissions
+background.js        Capture and stitching
+popup.*              Capture menu and preferences
+viewer.*             Preview, editing and export
+pdf.js               Local PDF generator
+db.js                IndexedDB capture history
+i18n.js              Language preference and catalogue loader
+_locales/            Turkish and English translations
+icons/               Extension icons
+```
+
+### License
 
 [MIT](LICENSE) · © 2026 cisey

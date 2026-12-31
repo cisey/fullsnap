@@ -87,7 +87,7 @@ async function convertBlobFormat(sourceBlob, targetMime, quality = 0.92) {
     canvas.toBlob(
       (blob) => {
         if (blob) resolve(blob);
-        else reject(new Error(t('errConvertFailed')));
+        else reject(localError('errConvertFailed'));
       },
       targetMime,
       targetMime === 'image/jpeg' || targetMime === 'image/webp' ? quality : undefined
@@ -113,13 +113,13 @@ async function downloadImage(mime, ext, label) {
     for (let i = 0; i < count; i++) {
       const blob = await convertBlobFormat(currentParts[i].blob, mime, getQuality());
       if (mime === 'image/webp' && blob.type !== 'image/webp') {
-        throw new Error(t('errWebpUnsupported'));
+        throw localError('errWebpUnsupported');
       }
       await triggerBlobDownload(blob, partFilename(currentRecord.filename, ext, i, count));
     }
     showToast(count > 1 ? t('toastDownloadingMulti', [label, String(count)]) : t('toastDownloadingSingle', [label]));
   } catch (err) {
-    showToast(err.message || t('errDownloadFailed', [label]), true);
+    showToast(localizedErrorMessage(err,'errDownloadFailed',[label]),true);
   }
 }
 
@@ -143,7 +143,7 @@ async function exportPdf(mode) {
     await triggerBlobDownload(pdfBlob, pdfName);
     showToast(t('toastDownloadingSingle', [pdfName]));
   } catch (err) {
-    showToast(err.message || t('errPdfFailed'), true);
+    showToast(localizedErrorMessage(err,'errPdfFailed'),true);
   } finally {
     downloadPdfA4Btn.disabled = false;
     downloadPdfSingleBtn.disabled = false;
@@ -192,7 +192,7 @@ let historyUrls = [];
 
 function formatDate(ts) {
   const d = new Date(ts);
-  return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString(languageLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
 function openCapture(id) {
@@ -822,7 +822,7 @@ async function applyEditor() {
     const blob = await new Promise((resolve) => {
       out.toBlob(resolve, 'image/png');
     });
-    if (!blob) throw new Error(t('errSaveImage'));
+    if (!blob) throw localError('errSaveImage');
     const thumb = await makeThumbBlob(out);
 
     let nextLinks = Array.isArray(currentRecord.links) ? currentRecord.links : null;
@@ -867,7 +867,7 @@ async function applyEditor() {
     window.location.reload();
   } catch (err) {
     edApplyBtn.disabled = false;
-    showToast(err.message || t('errApplyFailed'), true);
+    showToast(localizedErrorMessage(err,'errApplyFailed'),true);
   }
 }
 
@@ -900,7 +900,7 @@ restoreBtn.addEventListener('click', async () => {
     window.location.reload();
   } catch (err) {
     restoreBtn.disabled = false;
-    showToast(err.message || t('errRestoreFailed'), true);
+    showToast(localizedErrorMessage(err,'errRestoreFailed'),true);
   }
 });
 edApplyBtn.addEventListener('click', applyEditor);
@@ -1043,7 +1043,37 @@ function showEmpty(text) {
   if (text) emptyState.textContent = text;
 }
 
+function updateRecordLanguage() {
+  const record = currentRecord;
+  if (!record) {
+    pageTitleEl.textContent = t('imageNotFound');
+    return;
+  }
+  document.title = `${record.title} — FullSnap`;
+  pageTitleEl.textContent = record.title;
+  const displayFormat = record.outputFormat === 'pdf-single'
+    ? t('viewerPdfSingle')
+    : record.outputFormat === 'pdf'
+    ? t('viewerPdfA4')
+    : record.ext.toUpperCase();
+  const partInfo = currentParts.length > 1 ? t('metaPartInfo', [String(currentParts.length)]) : '';
+  metaInfoEl.textContent = `${record.width} × ${record.height} px • ${formatBytes(record.sizeBytes)} • ${displayFormat}${partInfo}${record.original ? t('metaEdited') : ''}`;
+  const images = previewStack.querySelectorAll('img.preview-img');
+  images.forEach((img, i) => { if (i > 0) img.alt = t('imagePartAlt',[String(i+1)]); });
+  if (record.partial) warningBanner.textContent = t('viewerWarningPartial');
+  else if (record.truncated) warningBanner.textContent = t('viewerWarningTruncated');
+}
+onLanguageChange(() => {
+  if (!currentRecord && emptyState.classList.contains('hidden')) return;
+  updateRecordLanguage();
+  if (!historyPanel.classList.contains('hidden')) renderHistory();
+  toastEl.classList.add('hidden');
+  const inlineText = ed?.textBox?.el;
+  if (inlineText) inlineText.placeholder = t('placeholderInlineText');
+});
 async function init() {
+  await languageReady;
+  pageTitleEl.removeAttribute('data-i18n');
   try {
     const prefs = await chrome.storage.local.get(['pdfStamp']);
     if (typeof prefs.pdfStamp === 'boolean') pdfStampCheck.checked = prefs.pdfStamp;
@@ -1094,21 +1124,13 @@ async function init() {
       if (i > 0) {
         img = document.createElement('img');
         img.className = 'preview-img fit';
-        img.alt = `Tam sayfa ekran görüntüsü (parça ${i + 1})`;
+        img.alt = t('imagePartAlt',[String(i+1)]);
         previewStack.appendChild(img);
       }
       img.src = url;
     });
 
-    document.title = `${record.title} — FullSnap`;
-    pageTitleEl.textContent = record.title;
-    const displayFormat = record.outputFormat === 'pdf-single'
-      ? t('viewerPdfSingle')
-      : record.outputFormat === 'pdf'
-        ? t('viewerPdfA4')
-        : record.ext.toUpperCase();
-    const partInfo = currentParts.length > 1 ? t('metaPartInfo', [String(currentParts.length)]) : '';
-    metaInfoEl.textContent = `${record.width} × ${record.height} px • ${formatBytes(record.sizeBytes)} • ${displayFormat}${partInfo}${record.original ? t('metaEdited') : ''}`;
+    updateRecordLanguage();
     if (record.original) restoreBtn.classList.remove('hidden');
 
     if (record.partial) {
@@ -1137,7 +1159,7 @@ async function init() {
       }
     }
   } catch (err) {
-    showEmpty(t('errLoadImage', [err.message]));
+    showEmpty(localizedErrorMessage(err,'errLoadImage'));
   }
 }
 

@@ -436,3 +436,6 @@ body.editing .controls {
   cursor: crosshair;
   touch-action: none;
 }
+
+/* Avoid a flash of the wrong language on initial catalogue load. */
+html:not([data-i18n-ready]) body { visibility: hidden; }

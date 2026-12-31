@@ -532,5 +532,47 @@
   },
   "errLanguageSave": {
     "message": "Could not save language preference."
+  },
+  "edPen": {
+    "message": "Pen"
+  },
+  "titleEdPen": {
+    "message": "Freehand drawing (P)"
+  },
+  "edGroupDraw": {
+    "message": "Drawing tools"
+  },
+  "edGroupImage": {
+    "message": "Image tools"
+  },
+  "edGroupHistory": {
+    "message": "Undo and redo"
+  },
+  "edZoom": {
+    "message": "Zoom"
+  },
+  "edCustomColor": {
+    "message": "Custom color"
+  },
+  "confirmDiscardEdit": {
+    "message": "Discard unapplied edits?"
+  },
+  "edColorRed": {
+    "message": "Red"
+  },
+  "edColorBlue": {
+    "message": "Blue"
+  },
+  "edColorGreen": {
+    "message": "Green"
+  },
+  "edColorYellow": {
+    "message": "Yellow"
+  },
+  "edColorBlack": {
+    "message": "Black"
+  },
+  "edColorWhite": {
+    "message": "White"
   }
 }

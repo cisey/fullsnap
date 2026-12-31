@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FullSnap — Önizleme</title>
+  <link rel="stylesheet" href="viewer.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <div class="meta">
+      <img src="icons/icon48.png" alt="Logo" class="logo" />
+      <div class="meta-text">
+        <h1 id="pageTitle">Yükleniyor...</h1>
+        <p id="metaInfo" class="meta-sub">—</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="zoom-group">
+        <button id="fitBtn" class="tool-btn active" title="Ekrana sığdır" data-i18n="viewerFit" data-i18n-title="titleFit">Sığdır</button>
+        <button id="actualBtn" class="tool-btn" title="Gerçek boyut" data-i18n-title="titleActual">%100</button>
+      </div>
+
+      <button id="historyBtn" class="tool-btn" title="Son yakalamalar" data-i18n="viewerHistory" data-i18n-title="titleHistory">Son Yakalamalar</button>
+      <button id="editBtn" class="tool-btn" title="Kırp, bulanıklaştır, ok, kutu, metin ekle" data-i18n="viewerEdit" data-i18n-title="titleEdit">Düzenle</button>
+      <button id="restoreBtn" class="tool-btn hidden" title="Düzenlemeleri geri al, ilk yakalanan görüntüye dön" data-i18n="viewerRestore" data-i18n-title="titleRestore">Orijinale Dön</button>
+      <button id="copyBtn" class="tool-btn" data-i18n="viewerCopy">Panoya Kopyala</button>
+      <button id="downloadPngBtn" class="tool-btn primary" data-i18n="viewerDownloadPng">PNG İndir</button>
+      <button id="downloadJpgBtn" class="tool-btn" data-i18n="viewerDownloadJpg">JPEG İndir</button>
+      <button id="downloadWebpBtn" class="tool-btn" title="Küçük boyutlu WebP olarak indir" data-i18n="viewerDownloadWebp" data-i18n-title="titleDownloadWebp">WebP İndir</button>
+      <button id="downloadPdfA4Btn" class="tool-btn" title="A4 sayfalara bölünmüş PDF indir" data-i18n="viewerPdfA4" data-i18n-title="titleDownloadPdfA4">PDF (A4)</button>
+      <button id="downloadPdfSingleBtn" class="tool-btn" title="Kesintisiz tek uzun sayfa PDF indir" data-i18n="viewerPdfSingle" data-i18n-title="titleDownloadPdfSingle">PDF (Tek Sayfa)</button>
+      <label class="stamp-check" title="PDF'in altına sayfa adresini ve yakalama tarihini yazar" data-i18n-title="titlePdfStamp">
+        <input type="checkbox" id="pdfStampCheck" />
+        <span data-i18n="optPdfStamp">PDF'e adres ve tarih yaz</span>
+      </label>
+    </div>
+  </header>
+
+  <div id="warningBanner" class="warning-banner hidden" data-i18n="viewerWarningTruncated">
+    Sayfa çok uzun olduğu için (en fazla yaklaşık 160.000 px) en alt bölüm yakalanamadı.
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <aside id="historyPanel" class="history-panel hidden">
+    <div class="history-head">
+      <strong data-i18n="viewerHistory">Son Yakalamalar</strong>
+      <button id="historyCloseBtn" class="tool-btn" title="Kapat" data-i18n-title="closeLabel">×</button>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div id="emptyState" class="empty-state hidden" data-i18n="viewerEmptyState">
+      Görüntü bulunamadı veya süresi doldu. Yeni bir ekran görüntüsü almak için eklenti simgesine tıklayın.
+    </div>
+    <div id="previewStack" class="preview-stack">
+      <img id="previewImage" class="preview-img fit" alt="Tam sayfa ekran görüntüsü" />
+    </div>
+  </main>
+
+  <section id="editor" class="editor hidden">
+    <div class="editor-bar">
+      <div class="editor-tools" id="editorTools">
+        <button class="tool-btn" data-tool="crop" title="Sürükleyerek kırp" data-i18n="edCrop" data-i18n-title="titleEdCrop">Kırp</button>
+        <button class="tool-btn" data-tool="blur" title="Sürükleyerek bulanıklaştır (kişisel bilgi gizleme)" data-i18n="edBlur" data-i18n-title="titleEdBlur">Bulanıklaştır</button>
+        <button class="tool-btn active" data-tool="arrow" title="Ok çiz" data-i18n="edArrow" data-i18n-title="titleEdArrow">Ok</button>
+        <button class="tool-btn" data-tool="box" title="Kutu çiz" data-i18n="edBox" data-i18n-title="titleEdBox">Kutu</button>
+        <button class="tool-btn" data-tool="highlight" title="Metin veya bölge vurgula" data-i18n="edHighlight" data-i18n-title="titleEdHighlight">Fosforlu</button>
+        <button class="tool-btn" data-tool="magnifier" title="Sürükleyerek 2x büyüteç merceği ekle" data-i18n="edMagnifier" data-i18n-title="titleEdMagnifier">Büyüteç</button>
+        <button class="tool-btn" data-tool="text" title="Tıklayıp metin ekle" data-i18n="edText" data-i18n-title="titleEdText">Metin</button>
+        <button class="tool-btn" data-tool="step" title="Tıkladıkça 1, 2, 3 numara ekle" data-i18n="edStep" data-i18n-title="titleEdStep">Adım No</button>
+      </div>
+      <div class="editor-tools" id="editorSizes" title="Çizgi ve yazı boyutu" data-i18n-title="titleEdSizes">
+        <button class="tool-btn" data-size="0.75" data-i18n="edSizeSmall">İnce</button>
+        <button class="tool-btn active" data-size="1" data-i18n="edSizeMedium">Orta</button>
+        <button class="tool-btn" data-size="1.5" data-i18n="edSizeLarge">Kalın</button>
+      </div>
+      <label class="editor-color" title="Renk" data-i18n-title="titleEdColor">
+        <input type="color" id="editorColor" value="#ef4444" />
+      </label>
+      <select id="editorFrameSelect" class="editor-select" title="Sunum çerçevesi (Mockup)" data-i18n-title="titleEdFrame">
+        <option value="none" selected data-i18n="frameNone">Çerçevesiz</option>
+        <option value="dark" data-i18n="frameDark">Koyu Pencere</option>
+        <option value="light" data-i18n="frameLight">Açık Pencere</option>
+        <option value="gradient" data-i18n="frameGradient">Renkli Arka Plan</option>
+      </select>
+      <button id="edUndoBtn" class="tool-btn" title="Geri al (Ctrl+Z)" data-i18n="edUndo" data-i18n-title="titleEdUndo">Geri Al</button>
+      <button id="edRedoBtn" class="tool-btn" title="Yinele (Ctrl+Y)" data-i18n="edRedo" data-i18n-title="titleEdRedo">Yinele</button>
+      <span class="editor-spacer"></span>
+      <button id="edCancelBtn" class="tool-btn" data-i18n="edCancel">Vazgeç</button>
+      <button id="edApplyBtn" class="tool-btn primary" data-i18n="edApply">Uygula</button>
+    </div>
+    <div class="editor-stage">
+      <canvas id="editorCanvas" class="editor-canvas"></canvas>
+    </div>
+  </section>
+
+  <script src="db.js"></script>
+  <script src="pdf.js"></script>
+  <script src="i18n.js"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>

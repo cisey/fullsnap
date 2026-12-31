@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FullSnap — Tam Sayfa Ekran Görüntüsü</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="popupContent" class="container">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="Logo" class="logo" />
+        <div>
+          <h1>FullSnap</h1>
+          <span class="subtitle" data-i18n="subtitle">Tam sayfa ekran görüntüsü ve PDF</span>
+        </div>
+      </div>
+    </header>
+
+    <section id="progressBox" class="progress-box hidden">
+      <div class="progress-header">
+        <span id="statusText" data-i18n="statusPreparing">Hazırlanıyor...</span>
+        <span id="percentText">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBar" class="progress-fill"></div>
+      </div>
+      <div class="progress-actions">
+        <button id="finishBtn" class="btn btn-finish hidden" disabled title="Şimdiye kadar yakalanan bölümleri birleştirip kaydeder" data-i18n-title="titleFinishEarly">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"></path>
+          </svg>
+          <span data-i18n="btnFinishEarly">Burada Bitir ve Kaydet</span>
+        </button>
+        <button id="cancelBtn" class="btn btn-danger">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+          </svg>
+          <span data-i18n="btnCancelCapture">Yakalamayı İptal Et</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="infoBox" class="info-box hidden"></div>
+    <div id="errorBox" class="error-box hidden"></div>
+
+    <section class="actions">
+      <button id="captureFullBtn" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <path d="M12 7v10"></path>
+          <path d="m8 13 4 4 4-4"></path>
+        </svg>
+        <span data-i18n="btnCaptureFull">Tam Sayfayı Yakala</span>
+      </button>
+
+      <button id="captureVisibleBtn" class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span data-i18n="btnCaptureVisible">Sadece Görünür Alanı Yakala</span>
+      </button>
+
+      <button id="captureRegionBtn" class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8V5a2 2 0 0 1 2-2h3"></path>
+          <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+          <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+          <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+        </svg>
+        <span data-i18n="btnCaptureRegion">Seçili Alanı Yakala</span>
+      </button>
+
+      <button id="captureElementBtn" class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"></rect>
+          <path d="m9 9 6 3-3 1-1 3-2-7Z"></path>
+        </svg>
+        <span data-i18n="btnCaptureElement">HTML Öğesini Yakala</span>
+      </button>
+
+      <button id="quickCopyBtn" class="btn btn-ghost">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span data-i18n="btnQuickCopy">Görünür Alanı Panoya Kopyala</span>
+      </button>
+    </section>
+
+    <section class="options">
+      <div class="option-row">
+        <label for="formatSelect" data-i18n="labelFormat">Dosya Formatı</label>
+        <select id="formatSelect">
+          <option value="png" selected data-i18n="fmtPng">PNG (Kayıpsız)</option>
+          <option value="jpeg" data-i18n="fmtJpeg">JPEG (Küçük Boyut)</option>
+          <option value="webp" data-i18n="fmtWebp">WebP (En Küçük Boyut)</option>
+          <option value="pdf" data-i18n="fmtPdfA4">PDF (A4 Sayfalı)</option>
+          <option value="pdf-single" data-i18n="fmtPdfSingle">PDF (Tek Sayfa)</option>
+        </select>
+      </div>
+
+      <div class="option-row" id="qualityRow">
+        <label for="qualitySlider" data-i18n="labelQuality">Kalite</label>
+        <div class="slider-wrap">
+          <input type="range" id="qualitySlider" min="50" max="100" step="5" value="92" />
+          <span id="qualityValue">%92</span>
+        </div>
+      </div>
+
+      <div class="option-row">
+        <label for="delaySelect" data-i18n="labelDelay">Yakalama Gecikmesi</label>
+        <select id="delaySelect">
+          <option value="0" selected data-i18n="delayNone">Yok</option>
+          <option value="3" data-i18n="delay3s">3 saniye</option>
+          <option value="5" data-i18n="delay5s">5 saniye</option>
+        </select>
+      </div>
+
+      <div class="option-row">
+        <label for="filenameSelect" data-i18n="labelFilename">Dosya Adı</label>
+        <select id="filenameSelect">
+          <option value="title-date" selected data-i18n="fnTitleDate">Başlık + Tarih</option>
+          <option value="domain-date" data-i18n="fnDomainDate">Site Adı + Tarih</option>
+          <option value="date" data-i18n="fnDate">Yalnızca Tarih</option>
+        </select>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="hideFixedCheck" checked />
+        <span data-i18n="optHideFixed">Sabit üst/alt çubukları tekrarlama</span>
+      </label>
+
+      <label class="checkbox-row" title="Yaygın çerez ve onay pencerelerini yakalama sırasında geçici olarak gizler" data-i18n-title="titleHideBanners">
+        <input type="checkbox" id="hideBannersCheck" />
+        <span data-i18n="optHideBanners">Çerez ve pop-up uyarılarını gizle</span>
+      </label>
+
+      <label class="checkbox-row" title="Şifre, e-posta, telefon ve kart giriş alanlarını otomatik bulanıklaştırır" data-i18n-title="titleMaskSensitive">
+        <input type="checkbox" id="maskSensitiveCheck" />
+        <span data-i18n="optMaskSensitive">Şifre ve form alanlarını otomatik gizle</span>
+      </label>
+
+      <label class="checkbox-row" title="Kaydırdıkça içerik yüklenen veya uzayan sayfalar için. Yakalama daha yavaş olur." data-i18n-title="titleWaitLazy">
+        <input type="checkbox" id="waitLazyCheck" />
+        <span data-i18n="optWaitLazy">Yavaş yüklenen içeriği bekle (daha yavaş)</span>
+      </label>
+
+      <label class="checkbox-row" title="PDF'in altına sayfa adresini ve yakalama tarihini yazar (belge/kanıt için)" data-i18n-title="titlePdfStamp">
+        <input type="checkbox" id="pdfStampCheck" />
+        <span data-i18n="optPdfStamp">PDF'e adres ve tarih yaz</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="autoDownloadCheck" checked />
+        <span data-i18n="optAutoDownload">Yakalama bitince otomatik indir</span>
+      </label>
+    </section>
+
+    <footer class="footer">
+      <span><span data-i18n="shortcutLabel">Kısayol:</span> <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></span>
+      <button id="historyLink" class="link-btn" data-i18n="linkHistory">Son yakalamalar</button>
+    </footer>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

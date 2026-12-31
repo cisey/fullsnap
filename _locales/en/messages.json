@@ -1,0 +1,506 @@
+{
+  "extName": {
+    "message": "FullSnap — Full Page Screenshot"
+  },
+  "extDescription": {
+    "message": "Capture entire web pages, visible areas, or HTML elements in one click as PNG, JPEG, WebP, or clickable-link PDF."
+  },
+  "actionTitle": {
+    "message": "FullSnap — Capture Full Page Screenshot"
+  },
+  "commandOpenMenu": {
+    "message": "Open screenshot menu"
+  },
+  "subtitle": {
+    "message": "Full page screenshot & PDF"
+  },
+  "btnCaptureFull": {
+    "message": "Capture Full Page"
+  },
+  "btnCaptureVisible": {
+    "message": "Capture Visible Area"
+  },
+  "btnCaptureRegion": {
+    "message": "Capture Selected Area"
+  },
+  "btnCaptureElement": {
+    "message": "Capture HTML Element"
+  },
+  "btnQuickCopy": {
+    "message": "Copy Visible Area to Clipboard"
+  },
+  "labelFormat": {
+    "message": "File Format"
+  },
+  "labelQuality": {
+    "message": "Quality"
+  },
+  "labelDelay": {
+    "message": "Capture Delay"
+  },
+  "delayNone": {
+    "message": "None"
+  },
+  "delay3s": {
+    "message": "3 seconds"
+  },
+  "delay5s": {
+    "message": "5 seconds"
+  },
+  "labelFilename": {
+    "message": "File Name"
+  },
+  "fnTitleDate": {
+    "message": "Title + Date"
+  },
+  "fnDomainDate": {
+    "message": "Domain + Date"
+  },
+  "fnDate": {
+    "message": "Date Only"
+  },
+  "optHideFixed": {
+    "message": "Hide sticky/fixed bars while scrolling"
+  },
+  "optHideBanners": {
+    "message": "Hide cookie & pop-up banners"
+  },
+  "optMaskSensitive": {
+    "message": "Auto-blur password & form fields"
+  },
+  "optWaitLazy": {
+    "message": "Wait for lazy-loaded content (slower)"
+  },
+  "optPdfStamp": {
+    "message": "Add URL & date footer to PDF"
+  },
+  "optAutoDownload": {
+    "message": "Auto-download after capture"
+  },
+  "btnFinishEarly": {
+    "message": "Finish Here & Save"
+  },
+  "btnCancelCapture": {
+    "message": "Cancel Capture"
+  },
+  "linkHistory": {
+    "message": "Recent captures"
+  },
+  "menuFull": {
+    "message": "Capture Full Page"
+  },
+  "menuVisible": {
+    "message": "Capture Visible Area"
+  },
+  "menuRegion": {
+    "message": "Capture Selected Area"
+  },
+  "menuElement": {
+    "message": "Capture HTML Element"
+  },
+  "menuCopyVisible": {
+    "message": "Copy Visible Area to Clipboard"
+  },
+  "viewerFit": {
+    "message": "Fit"
+  },
+  "viewerHistory": {
+    "message": "Recent Captures"
+  },
+  "viewerEdit": {
+    "message": "Edit"
+  },
+  "viewerRestore": {
+    "message": "Restore Original"
+  },
+  "viewerCopy": {
+    "message": "Copy to Clipboard"
+  },
+  "viewerDownloadPng": {
+    "message": "Download PNG"
+  },
+  "viewerDownloadJpg": {
+    "message": "Download JPEG"
+  },
+  "viewerDownloadWebp": {
+    "message": "Download WebP"
+  },
+  "edCrop": {
+    "message": "Crop"
+  },
+  "edBlur": {
+    "message": "Blur"
+  },
+  "edArrow": {
+    "message": "Arrow"
+  },
+  "edBox": {
+    "message": "Box"
+  },
+  "edHighlight": {
+    "message": "Highlight"
+  },
+  "edMagnifier": {
+    "message": "Magnifier"
+  },
+  "edText": {
+    "message": "Text"
+  },
+  "edStep": {
+    "message": "Step No"
+  },
+  "edSizeSmall": {
+    "message": "Thin"
+  },
+  "edSizeMedium": {
+    "message": "Medium"
+  },
+  "edSizeLarge": {
+    "message": "Thick"
+  },
+  "edUndo": {
+    "message": "Undo"
+  },
+  "edRedo": {
+    "message": "Redo"
+  },
+  "edCancel": {
+    "message": "Cancel"
+  },
+  "edApply": {
+    "message": "Apply"
+  },
+  "fmtPng": {
+    "message": "PNG (Lossless)"
+  },
+  "fmtJpeg": {
+    "message": "JPEG (Small Size)"
+  },
+  "fmtWebp": {
+    "message": "WebP (Smallest Size)"
+  },
+  "fmtPdfA4": {
+    "message": "PDF (A4 Pages)"
+  },
+  "fmtPdfSingle": {
+    "message": "PDF (Single Page)"
+  },
+  "statusPreparing": {
+    "message": "Preparing..."
+  },
+  "shortcutLabel": {
+    "message": "Shortcut:"
+  },
+  "viewerPdfA4": {
+    "message": "PDF (A4)"
+  },
+  "viewerPdfSingle": {
+    "message": "PDF (Single Page)"
+  },
+  "viewerEmptyState": {
+    "message": "Image not found or expired. Click the extension icon to take a new screenshot."
+  },
+  "viewerWarningTruncated": {
+    "message": "The page was too tall (max ~160,000 px), so the bottom section could not be captured."
+  },
+  "viewerWarningPartial": {
+    "message": "Capture finished early: only the portion from the top up to here was saved."
+  },
+  "frameNone": {
+    "message": "No Frame"
+  },
+  "frameDark": {
+    "message": "Dark Window"
+  },
+  "frameLight": {
+    "message": "Light Window"
+  },
+  "frameGradient": {
+    "message": "Gradient Background"
+  },
+  "msgCopied": {
+    "message": "Copied to clipboard!"
+  },
+  "msgCopyFailed": {
+    "message": "Could not copy to clipboard."
+  },
+  "msgCancelled": {
+    "message": "Capture cancelled. Page restored."
+  },
+  "msgPreviewOpened": {
+    "message": "Preview tab opened."
+  },
+  "msgCaptureError": {
+    "message": "Could not capture screenshot."
+  },
+  "msgHistoryEmpty": {
+    "message": "No saved captures yet."
+  },
+  "msgImgCopied": {
+    "message": "Image copied to clipboard."
+  },
+  "msgImgCopiedFirst": {
+    "message": "Page is very tall: only the first part was copied to clipboard."
+  },
+  "msgImgCopyDenied": {
+    "message": "Clipboard copy not supported or denied."
+  },
+  "errNoActiveTab": {
+    "message": "No active tab found."
+  },
+  "errCaptureTabChanged": {
+    "message": "Capture stopped because the target tab changed, closed, or navigated."
+  },
+  "errCaptureMaskFailed": {
+    "message": "Sensitive fields could not be masked. Capture stopped."
+  },
+  "errRestrictedUrl": {
+    "message": "Chrome system pages and the Chrome Web Store cannot be captured for security reasons."
+  },
+  "errNoActiveCapture": {
+    "message": "No active capture in progress."
+  },
+  "errCannotFinish": {
+    "message": "No capture available to finish early right now."
+  },
+  "errAlreadyCapturing": {
+    "message": "A capture is already in progress."
+  },
+  "errCaptureVisibleFailed": {
+    "message": "Could not capture visible area."
+  },
+  "errCaptureGeneric": {
+    "message": "An error occurred during capture."
+  },
+  "errCancelledByUser": {
+    "message": "Capture cancelled by user."
+  },
+  "errPageSizeFailed": {
+    "message": "Could not read page dimensions."
+  },
+  "errUnexpected": {
+    "message": "An unexpected error occurred."
+  },
+  "errFinishEarlyFailed": {
+    "message": "Could not finish early."
+  },
+  "errJpegConvert": {
+    "message": "JPEG conversion failed."
+  },
+  "errConvertFailed": {
+    "message": "Conversion failed."
+  },
+  "errWebpUnsupported": {
+    "message": "This browser does not support WebP export."
+  },
+  "errDownloadFailed": {
+    "message": "$1 download failed."
+  },
+  "errPdfFailed": {
+    "message": "PDF generation failed."
+  },
+  "errDeleteFailed": {
+    "message": "Could not delete."
+  },
+  "errEditorMultiPart": {
+    "message": "Very tall (multi-part) captures cannot be edited."
+  },
+  "errEditorOpen": {
+    "message": "Could not open editor."
+  },
+  "errSaveImage": {
+    "message": "Could not save image."
+  },
+  "errApplyFailed": {
+    "message": "Could not apply changes."
+  },
+  "errRestoreFailed": {
+    "message": "Could not restore original."
+  },
+  "errLoadImage": {
+    "message": "Error loading image: $1"
+  },
+  "statusStarting": {
+    "message": "Starting..."
+  },
+  "statusDelayStart": {
+    "message": "Capturing in $1s..."
+  },
+  "statusDelayPrepare": {
+    "message": "Capturing in $1s... (prepare the page)"
+  },
+  "statusContinuing": {
+    "message": "Capture in progress..."
+  },
+  "statusStopping": {
+    "message": "Stopping..."
+  },
+  "statusSavingPartial": {
+    "message": "Saving captured portion..."
+  },
+  "statusPickRegion": {
+    "message": "Select an area on the page..."
+  },
+  "statusPickElement": {
+    "message": "Select an HTML element on the page..."
+  },
+  "statusPagePreparing": {
+    "message": "Preparing page..."
+  },
+  "statusCapturingElement": {
+    "message": "Capturing HTML element..."
+  },
+  "statusCapturingRegion": {
+    "message": "Capturing selected area..."
+  },
+  "statusCapturingVisible": {
+    "message": "Capturing visible area..."
+  },
+  "statusCapturingSection": {
+    "message": "Capturing section ($1/$2)..."
+  },
+  "statusStitching": {
+    "message": "Stitching images..."
+  },
+  "statusAligning": {
+    "message": "Aligning sections..."
+  },
+  "statusPreparingPart": {
+    "message": "Preparing part ($1/$2)..."
+  },
+  "statusPreparingFile": {
+    "message": "Preparing file..."
+  },
+  "statusDone": {
+    "message": "Done!"
+  },
+  "hintRegionPicker": {
+    "message": "Drag to select area (scrolls near edges)  •  Esc: cancel"
+  },
+  "hintElementPicker": {
+    "message": "Hover and click an element to capture  •  ↑/↓: Parent/Child  •  Esc: Cancel"
+  },
+  "untitledPage": {
+    "message": "Untitled Page"
+  },
+  "imageNotFound": {
+    "message": "Image Not Found"
+  },
+  "noPreview": {
+    "message": "No preview"
+  },
+  "deleteLabel": {
+    "message": "Delete"
+  },
+  "closeLabel": {
+    "message": "Close"
+  },
+  "confirmRestore": {
+    "message": "Your edits (crop, blur, annotations) will be discarded and the image will be restored to its original capture. Continue?"
+  },
+  "placeholderInlineText": {
+    "message": "Type text (Enter: add, Shift+Enter: new line)"
+  },
+  "toastDownloadingMulti": {
+    "message": "Downloading $2 parts as $1..."
+  },
+  "toastDownloadingSingle": {
+    "message": "Downloading as $1..."
+  },
+  "toastPreparingPdf": {
+    "message": "Preparing $1..."
+  },
+  "toastPdfDownloaded": {
+    "message": "$1 downloaded."
+  },
+  "toastMultiDownloaded": {
+    "message": "$1 parts downloaded."
+  },
+  "metaPartInfo": {
+    "message": " • $1 parts"
+  },
+  "metaEdited": {
+    "message": " • edited"
+  },
+  "pdfPageLabel": {
+    "message": "Page $1/$2"
+  },
+  "titleHideBanners": {
+    "message": "Temporarily hides common cookie and consent banners during capture"
+  },
+  "titleMaskSensitive": {
+    "message": "Automatically blurs password, email, phone, and card input fields"
+  },
+  "titleWaitLazy": {
+    "message": "For pages that load or grow while scrolling. Capture will be slower."
+  },
+  "titlePdfStamp": {
+    "message": "Adds page URL and capture date at the bottom of the PDF"
+  },
+  "titleFinishEarly": {
+    "message": "Stitches and saves the sections captured so far"
+  },
+  "titleFit": {
+    "message": "Fit to screen"
+  },
+  "titleActual": {
+    "message": "Actual size"
+  },
+  "titleHistory": {
+    "message": "Recent captures"
+  },
+  "titleEdit": {
+    "message": "Crop, blur, arrow, box, add text"
+  },
+  "titleRestore": {
+    "message": "Discard edits and restore original capture"
+  },
+  "titleDownloadWebp": {
+    "message": "Download as compact WebP"
+  },
+  "titleDownloadPdfA4": {
+    "message": "Download as paginated A4 PDF"
+  },
+  "titleDownloadPdfSingle": {
+    "message": "Download as continuous single-page PDF"
+  },
+  "titleEdCrop": {
+    "message": "Drag to crop"
+  },
+  "titleEdBlur": {
+    "message": "Drag to blur (hide sensitive info)"
+  },
+  "titleEdArrow": {
+    "message": "Draw arrow"
+  },
+  "titleEdBox": {
+    "message": "Draw box"
+  },
+  "titleEdHighlight": {
+    "message": "Highlight text or region"
+  },
+  "titleEdMagnifier": {
+    "message": "Drag to add 2x magnifier lens"
+  },
+  "titleEdText": {
+    "message": "Click to add text"
+  },
+  "titleEdStep": {
+    "message": "Click to add numbered steps 1, 2, 3"
+  },
+  "titleEdSizes": {
+    "message": "Stroke and font size"
+  },
+  "titleEdColor": {
+    "message": "Color"
+  },
+  "titleEdFrame": {
+    "message": "Presentation frame (Mockup)"
+  },
+  "titleEdUndo": {
+    "message": "Undo (Ctrl+Z)"
+  },
+  "titleEdRedo": {
+    "message": "Redo (Ctrl+Y)"
+  }
+}

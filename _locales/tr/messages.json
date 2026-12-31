@@ -1,0 +1,506 @@
+{
+  "extName": {
+    "message": "FullSnap — Tam Sayfa Ekran Görüntüsü"
+  },
+  "extDescription": {
+    "message": "Web sayfalarının tamamını, görünür alanını veya seçili HTML öğesini tek tıkla PNG, JPEG, WebP veya tıklanabilir linkli PDF olarak yakalayın."
+  },
+  "actionTitle": {
+    "message": "FullSnap — Tam Sayfa Ekran Görüntüsü Al"
+  },
+  "commandOpenMenu": {
+    "message": "Ekran görüntüsü menüsünü aç"
+  },
+  "subtitle": {
+    "message": "Tam sayfa ekran görüntüsü ve PDF"
+  },
+  "btnCaptureFull": {
+    "message": "Tam Sayfayı Yakala"
+  },
+  "btnCaptureVisible": {
+    "message": "Sadece Görünür Alanı Yakala"
+  },
+  "btnCaptureRegion": {
+    "message": "Seçili Alanı Yakala"
+  },
+  "btnCaptureElement": {
+    "message": "HTML Öğesini Yakala"
+  },
+  "btnQuickCopy": {
+    "message": "Görünür Alanı Panoya Kopyala"
+  },
+  "labelFormat": {
+    "message": "Dosya Formatı"
+  },
+  "labelQuality": {
+    "message": "Kalite"
+  },
+  "labelDelay": {
+    "message": "Yakalama Gecikmesi"
+  },
+  "delayNone": {
+    "message": "Yok"
+  },
+  "delay3s": {
+    "message": "3 saniye"
+  },
+  "delay5s": {
+    "message": "5 saniye"
+  },
+  "labelFilename": {
+    "message": "Dosya Adı"
+  },
+  "fnTitleDate": {
+    "message": "Başlık + Tarih"
+  },
+  "fnDomainDate": {
+    "message": "Site Adı + Tarih"
+  },
+  "fnDate": {
+    "message": "Yalnızca Tarih"
+  },
+  "optHideFixed": {
+    "message": "Sabit üst/alt çubukları tekrarlama"
+  },
+  "optHideBanners": {
+    "message": "Çerez ve pop-up uyarılarını gizle"
+  },
+  "optMaskSensitive": {
+    "message": "Şifre ve form alanlarını otomatik gizle"
+  },
+  "optWaitLazy": {
+    "message": "Yavaş yüklenen içeriği bekle (daha yavaş)"
+  },
+  "optPdfStamp": {
+    "message": "PDF'e adres ve tarih yaz"
+  },
+  "optAutoDownload": {
+    "message": "Yakalama bitince otomatik indir"
+  },
+  "btnFinishEarly": {
+    "message": "Burada Bitir ve Kaydet"
+  },
+  "btnCancelCapture": {
+    "message": "Yakalamayı İptal Et"
+  },
+  "linkHistory": {
+    "message": "Son yakalamalar"
+  },
+  "menuFull": {
+    "message": "Tam Sayfayı Yakala"
+  },
+  "menuVisible": {
+    "message": "Görünür Alanı Yakala"
+  },
+  "menuRegion": {
+    "message": "Seçili Alanı Yakala"
+  },
+  "menuElement": {
+    "message": "HTML Öğesini Yakala"
+  },
+  "menuCopyVisible": {
+    "message": "Görünür Alanı Panoya Kopyala"
+  },
+  "viewerFit": {
+    "message": "Sığdır"
+  },
+  "viewerHistory": {
+    "message": "Son Yakalamalar"
+  },
+  "viewerEdit": {
+    "message": "Düzenle"
+  },
+  "viewerRestore": {
+    "message": "Orijinale Dön"
+  },
+  "viewerCopy": {
+    "message": "Panoya Kopyala"
+  },
+  "viewerDownloadPng": {
+    "message": "PNG İndir"
+  },
+  "viewerDownloadJpg": {
+    "message": "JPEG İndir"
+  },
+  "viewerDownloadWebp": {
+    "message": "WebP İndir"
+  },
+  "edCrop": {
+    "message": "Kırp"
+  },
+  "edBlur": {
+    "message": "Bulanıklaştır"
+  },
+  "edArrow": {
+    "message": "Ok"
+  },
+  "edBox": {
+    "message": "Kutu"
+  },
+  "edHighlight": {
+    "message": "Fosforlu"
+  },
+  "edMagnifier": {
+    "message": "Büyüteç"
+  },
+  "edText": {
+    "message": "Metin"
+  },
+  "edStep": {
+    "message": "Adım No"
+  },
+  "edSizeSmall": {
+    "message": "İnce"
+  },
+  "edSizeMedium": {
+    "message": "Orta"
+  },
+  "edSizeLarge": {
+    "message": "Kalın"
+  },
+  "edUndo": {
+    "message": "Geri Al"
+  },
+  "edRedo": {
+    "message": "Yinele"
+  },
+  "edCancel": {
+    "message": "Vazgeç"
+  },
+  "edApply": {
+    "message": "Uygula"
+  },
+  "fmtPng": {
+    "message": "PNG (Kayıpsız)"
+  },
+  "fmtJpeg": {
+    "message": "JPEG (Küçük Boyut)"
+  },
+  "fmtWebp": {
+    "message": "WebP (En Küçük Boyut)"
+  },
+  "fmtPdfA4": {
+    "message": "PDF (A4 Sayfalı)"
+  },
+  "fmtPdfSingle": {
+    "message": "PDF (Tek Sayfa)"
+  },
+  "statusPreparing": {
+    "message": "Hazırlanıyor..."
+  },
+  "shortcutLabel": {
+    "message": "Kısayol:"
+  },
+  "viewerPdfA4": {
+    "message": "PDF (A4)"
+  },
+  "viewerPdfSingle": {
+    "message": "PDF (Tek Sayfa)"
+  },
+  "viewerEmptyState": {
+    "message": "Görüntü bulunamadı veya süresi doldu. Yeni bir ekran görüntüsü almak için eklenti simgesine tıklayın."
+  },
+  "viewerWarningTruncated": {
+    "message": "Sayfa çok uzun olduğu için (en fazla yaklaşık 160.000 px) en alt bölüm yakalanamadı."
+  },
+  "viewerWarningPartial": {
+    "message": "Yakalama erken bitirildi: sayfanın yalnızca baştan buraya kadar olan kısmı kaydedildi."
+  },
+  "frameNone": {
+    "message": "Çerçevesiz"
+  },
+  "frameDark": {
+    "message": "Koyu Pencere"
+  },
+  "frameLight": {
+    "message": "Açık Pencere"
+  },
+  "frameGradient": {
+    "message": "Renkli Arka Plan"
+  },
+  "msgCopied": {
+    "message": "Panoya kopyalandı!"
+  },
+  "msgCopyFailed": {
+    "message": "Panoya kopyalanamadı."
+  },
+  "msgCancelled": {
+    "message": "Yakalama durduruldu. Sayfa eski haline döndürüldü."
+  },
+  "msgPreviewOpened": {
+    "message": "Önizleme sekmesi açıldı."
+  },
+  "msgCaptureError": {
+    "message": "Ekran görüntüsü alınamadı."
+  },
+  "msgHistoryEmpty": {
+    "message": "Henüz kayıtlı yakalama yok."
+  },
+  "msgImgCopied": {
+    "message": "Görüntü panoya kopyalandı."
+  },
+  "msgImgCopiedFirst": {
+    "message": "Sayfa çok uzun: yalnızca ilk parça panoya kopyalandı."
+  },
+  "msgImgCopyDenied": {
+    "message": "Panoya kopyalama desteklenmedi veya reddedildi."
+  },
+  "errNoActiveTab": {
+    "message": "Aktif sekme bulunamadı."
+  },
+  "errCaptureTabChanged": {
+    "message": "Yakalama durduruldu. Hedef sekme değişti, kapandı veya başka bir sayfaya geçti."
+  },
+  "errCaptureMaskFailed": {
+    "message": "Hassas alanlar maskelenemedi. Yakalama durduruldu."
+  },
+  "errRestrictedUrl": {
+    "message": "Chrome sistem sayfaları ve Chrome Web Mağazası güvenlik nedeniyle yakalanamaz."
+  },
+  "errNoActiveCapture": {
+    "message": "Aktif bir yakalama işlemi yok."
+  },
+  "errCannotFinish": {
+    "message": "Şu an erken bitirilebilecek bir yakalama yok."
+  },
+  "errAlreadyCapturing": {
+    "message": "Zaten devam eden bir yakalama işlemi var."
+  },
+  "errCaptureVisibleFailed": {
+    "message": "Görünür alan yakalanamadı."
+  },
+  "errCaptureGeneric": {
+    "message": "Yakalama sırasında hata oluştu."
+  },
+  "errCancelledByUser": {
+    "message": "Yakalama kullanıcı tarafından iptal edildi."
+  },
+  "errPageSizeFailed": {
+    "message": "Sayfa boyutları okunamadı."
+  },
+  "errUnexpected": {
+    "message": "Beklenmeyen bir hata oluştu."
+  },
+  "errFinishEarlyFailed": {
+    "message": "Erken bitirilemedi."
+  },
+  "errJpegConvert": {
+    "message": "JPEG dönüşümü başarısız oldu."
+  },
+  "errConvertFailed": {
+    "message": "Dönüştürme başarısız oldu."
+  },
+  "errWebpUnsupported": {
+    "message": "Bu tarayıcı WebP dışa aktarmayı desteklemiyor."
+  },
+  "errDownloadFailed": {
+    "message": "$1 indirme başarısız."
+  },
+  "errPdfFailed": {
+    "message": "PDF oluşturma başarısız."
+  },
+  "errDeleteFailed": {
+    "message": "Silinemedi."
+  },
+  "errEditorMultiPart": {
+    "message": "Çok uzun (parçalı) yakalamalar düzenlenemez."
+  },
+  "errEditorOpen": {
+    "message": "Düzenleyici açılamadı."
+  },
+  "errSaveImage": {
+    "message": "Görüntü kaydedilemedi."
+  },
+  "errApplyFailed": {
+    "message": "Uygulanamadı."
+  },
+  "errRestoreFailed": {
+    "message": "Orijinale dönülemedi."
+  },
+  "errLoadImage": {
+    "message": "Görüntü yüklenirken hata oluştu: $1"
+  },
+  "statusStarting": {
+    "message": "Başlatılıyor..."
+  },
+  "statusDelayStart": {
+    "message": "$1 sn sonra yakalanacak..."
+  },
+  "statusDelayPrepare": {
+    "message": "$1 sn sonra yakalanacak... (sayfayı hazırlayın)"
+  },
+  "statusContinuing": {
+    "message": "Yakalama devam ediyor..."
+  },
+  "statusStopping": {
+    "message": "Durduruluyor..."
+  },
+  "statusSavingPartial": {
+    "message": "Şimdiye kadarki kısım kaydediliyor..."
+  },
+  "statusPickRegion": {
+    "message": "Sayfada yakalanacak alanı seçin..."
+  },
+  "statusPickElement": {
+    "message": "Sayfada yakalanacak HTML öğesini seçin..."
+  },
+  "statusPagePreparing": {
+    "message": "Sayfa hazırlanıyor..."
+  },
+  "statusCapturingElement": {
+    "message": "HTML öğesi yakalanıyor..."
+  },
+  "statusCapturingRegion": {
+    "message": "Seçili alan yakalanıyor..."
+  },
+  "statusCapturingVisible": {
+    "message": "Görünür alan yakalanıyor..."
+  },
+  "statusCapturingSection": {
+    "message": "Bölüm yakalanıyor ($1/$2)..."
+  },
+  "statusStitching": {
+    "message": "Görüntüler birleştiriliyor..."
+  },
+  "statusAligning": {
+    "message": "Bölümler hizalanıyor..."
+  },
+  "statusPreparingPart": {
+    "message": "Parça hazırlanıyor ($1/$2)..."
+  },
+  "statusPreparingFile": {
+    "message": "Dosya hazırlanıyor..."
+  },
+  "statusDone": {
+    "message": "Tamamlandı!"
+  },
+  "hintRegionPicker": {
+    "message": "Yakalanacak alanı sürükleyerek seçin (kenarlara gidince kayar)  •  Esc: iptal"
+  },
+  "hintElementPicker": {
+    "message": "Yakalanacak öğenin üzerine gelip tıklayın  •  ↑/↓: Üst/Alt öğe  •  Esc: İptal"
+  },
+  "untitledPage": {
+    "message": "Adsız Sayfa"
+  },
+  "imageNotFound": {
+    "message": "Görüntü Bulunamadı"
+  },
+  "noPreview": {
+    "message": "Önizleme yok"
+  },
+  "deleteLabel": {
+    "message": "Sil"
+  },
+  "closeLabel": {
+    "message": "Kapat"
+  },
+  "confirmRestore": {
+    "message": "Yaptığınız düzenlemeler (kırpma, bulanıklaştırma, çizimler) silinecek ve görüntü ilk yakalandığı hâline dönecek. Devam edilsin mi?"
+  },
+  "placeholderInlineText": {
+    "message": "Metin yazın (Enter: ekle, Shift+Enter: alt satır)"
+  },
+  "toastDownloadingMulti": {
+    "message": "$1 olarak $2 parça indiriliyor..."
+  },
+  "toastDownloadingSingle": {
+    "message": "$1 olarak indiriliyor..."
+  },
+  "toastPreparingPdf": {
+    "message": "$1 hazırlanıyor..."
+  },
+  "toastPdfDownloaded": {
+    "message": "$1 indirildi."
+  },
+  "toastMultiDownloaded": {
+    "message": "$1 parça indirildi."
+  },
+  "metaPartInfo": {
+    "message": " • $1 parça"
+  },
+  "metaEdited": {
+    "message": " • düzenlendi"
+  },
+  "pdfPageLabel": {
+    "message": "Sayfa $1/$2"
+  },
+  "titleHideBanners": {
+    "message": "Yaygın çerez ve onay pencerelerini yakalama sırasında geçici olarak gizler"
+  },
+  "titleMaskSensitive": {
+    "message": "Şifre, e-posta, telefon ve kart giriş alanlarını otomatik bulanıklaştırır"
+  },
+  "titleWaitLazy": {
+    "message": "Kaydırdıkça içerik yüklenen veya uzayan sayfalar için. Yakalama daha yavaş olur."
+  },
+  "titlePdfStamp": {
+    "message": "PDF'in altına sayfa adresini ve yakalama tarihini yazar (belge/kanıt için)"
+  },
+  "titleFinishEarly": {
+    "message": "Şimdiye kadar yakalanan bölümleri birleştirip kaydeder"
+  },
+  "titleFit": {
+    "message": "Ekrana sığdır"
+  },
+  "titleActual": {
+    "message": "Gerçek boyut"
+  },
+  "titleHistory": {
+    "message": "Son yakalamalar"
+  },
+  "titleEdit": {
+    "message": "Kırp, bulanıklaştır, ok, kutu, metin ekle"
+  },
+  "titleRestore": {
+    "message": "Düzenlemeleri geri al, ilk yakalanan görüntüye dön"
+  },
+  "titleDownloadWebp": {
+    "message": "Küçük boyutlu WebP olarak indir"
+  },
+  "titleDownloadPdfA4": {
+    "message": "A4 sayfalara bölünmüş PDF indir"
+  },
+  "titleDownloadPdfSingle": {
+    "message": "Kesintisiz tek uzun sayfa PDF indir"
+  },
+  "titleEdCrop": {
+    "message": "Sürükleyerek kırp"
+  },
+  "titleEdBlur": {
+    "message": "Sürükleyerek bulanıklaştır (kişisel bilgi gizleme)"
+  },
+  "titleEdArrow": {
+    "message": "Ok çiz"
+  },
+  "titleEdBox": {
+    "message": "Kutu çiz"
+  },
+  "titleEdHighlight": {
+    "message": "Metin veya bölge vurgula"
+  },
+  "titleEdMagnifier": {
+    "message": "Sürükleyerek 2x büyüteç merceği ekle"
+  },
+  "titleEdText": {
+    "message": "Tıklayıp metin ekle"
+  },
+  "titleEdStep": {
+    "message": "Tıkladıkça 1, 2, 3 numara ekle"
+  },
+  "titleEdSizes": {
+    "message": "Çizgi ve yazı boyutu"
+  },
+  "titleEdColor": {
+    "message": "Renk"
+  },
+  "titleEdFrame": {
+    "message": "Sunum çerçevesi (Mockup)"
+  },
+  "titleEdUndo": {
+    "message": "Geri al (Ctrl+Z)"
+  },
+  "titleEdRedo": {
+    "message": "Yinele (Ctrl+Y)"
+  }
+}

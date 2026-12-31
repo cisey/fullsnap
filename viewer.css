@@ -1,0 +1,438 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0f172a;
+  color: #f8fafc;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+
+.meta-text {
+  min-width: 0;
+}
+
+.meta-text h1 {
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 480px;
+}
+
+.meta-sub {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.zoom-group {
+  display: inline-flex;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 2px;
+  margin-right: 4px;
+}
+
+.zoom-group .tool-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 10px;
+}
+
+.zoom-group .tool-btn.active {
+  background: #334155;
+  color: #ffffff;
+}
+
+.tool-btn {
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.tool-btn:hover {
+  background: #475569;
+}
+
+.tool-btn:active {
+  transform: scale(0.98);
+}
+
+.tool-btn.primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.tool-btn.primary:hover {
+  background: #1d4ed8;
+}
+
+.warning-banner {
+  background: #78350f;
+  color: #fef3c7;
+  text-align: center;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  border-bottom: 1px solid #92400e;
+}
+
+.stage {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: auto;
+}
+
+.preview-img {
+  display: block;
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.preview-img.fit {
+  max-width: min(1100px, 100%);
+  height: auto;
+}
+
+.preview-img.actual {
+  max-width: none;
+  width: auto;
+  height: auto;
+}
+
+.empty-state {
+  color: #94a3b8;
+  font-size: 14px;
+  margin-top: 80px;
+  text-align: center;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #10b981;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  z-index: 50;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Son yakalamalar paneli */
+.history-panel {
+  position: fixed;
+  top: 64px;
+  right: 0;
+  bottom: 0;
+  width: 290px;
+  z-index: 30;
+  background: #1e293b;
+  border-left: 1px solid #334155;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+}
+
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid #334155;
+  font-size: 13px;
+}
+
+.history-list {
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item {
+  position: relative;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.history-item:hover {
+  border-color: #2563eb;
+}
+
+.history-item.current {
+  border-color: #10b981;
+}
+
+.history-thumb {
+  display: block;
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  object-position: top;
+  background: #0b1220;
+}
+
+.history-thumb-empty {
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.history-info {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.history-info .t {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-info .m {
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.history-del {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #fca5a5;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.history-del:hover {
+  background: #dc2626;
+  color: #fff;
+}
+
+.history-empty {
+  color: #94a3b8;
+  font-size: 12.5px;
+  padding: 10px;
+}
+
+.history-panel.hidden {
+  display: none;
+}
+
+/* Çok parçalı önizleme */
+.preview-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+}
+
+.preview-stack .preview-img {
+  border-radius: 0;
+}
+
+.preview-stack .preview-img:first-child {
+  border-radius: 6px 6px 0 0;
+}
+
+.preview-stack .preview-img:last-child {
+  border-radius: 0 0 6px 6px;
+}
+
+.preview-stack .preview-img:only-child {
+  border-radius: 6px;
+}
+
+.stamp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.stamp-check input {
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+/* Düzenleme modunda üstteki indirme düğmeleri gizlenir */
+body.editing .controls {
+  display: none;
+}
+
+/* Düzenleyici */
+.editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.editor.hidden {
+  display: none;
+}
+
+.editor-bar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 20px;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+}
+
+.editor-tools {
+  display: inline-flex;
+  gap: 4px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.editor-tools .tool-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 11px;
+}
+
+.editor-tools .tool-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.editor-color input {
+  width: 38px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #0f172a;
+  cursor: pointer;
+}
+
+.editor-select {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #334155;
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.editor-select:focus {
+  border-color: #2563eb;
+}
+
+.editor-spacer {
+  flex: 1;
+}
+
+.tool-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.editor-stage {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: auto;
+}
+
+.editor-canvas {
+  display: block;
+  max-width: min(1100px, 100%);
+  height: auto;
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  cursor: crosshair;
+  touch-action: none;
+}

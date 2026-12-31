@@ -4,14 +4,15 @@ Run: python tests/editor_smoke.py. Optional CHROMIUM_EXECUTABLE for system Chrom
 from pathlib import Path
 import os
 import tempfile
+import shutil
 import json
 import re
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCALES = {lang: json.loads((ROOT / "_locales" / lang / "messages.json").read_text()) for lang in ("tr", "en")}
+LOCALES = {lang: json.loads((ROOT / "_locales" / lang / "messages.json").read_text(encoding="utf-8")) for lang in ("tr", "en")}
 assert set(LOCALES["tr"]) == set(LOCALES["en"])
-for key in re.findall(r'data-i18n(?:-title|-aria-label|-placeholder|-alt)?="([^"]+)"', (ROOT / "viewer.html").read_text()):
+for key in re.findall(r'data-i18n(?:-title|-aria-label|-placeholder|-alt)?="([^"]+)"', (ROOT / "viewer.html").read_text(encoding="utf-8")):
     assert key in LOCALES["tr"], key
 
 def point(page, x, y):
@@ -43,8 +44,11 @@ with tempfile.TemporaryDirectory(prefix="fullsnap-editor-") as profile, sync_pla
     args = dict(headless=True, args=[f"--disable-extensions-except={ROOT}", f"--load-extension={ROOT}","--no-sandbox"],
                 viewport={"width":1260,"height":950})
     executable = os.environ.get("CHROMIUM_EXECUTABLE")
+    if not executable and not Path(p.chromium.executable_path).is_file():
+        executable = next((path for name in ("chromium", "chromium-browser", "google-chrome") if (path := shutil.which(name))), None)
     if executable:
         args["executable_path"] = executable
+        args["ignore_default_args"] = ["--disable-extensions"]
     else:
         args["channel"] = "chromium"
     ctx = p.chromium.launch_persistent_context(profile, **args)
@@ -93,7 +97,14 @@ with tempfile.TemporaryDirectory(prefix="fullsnap-editor-") as profile, sync_pla
         assert_ops(page,2)
         assert page.evaluate("ed.state.ops[1].size") == 1.5
         assert near_color(pixel(page,300,100),[37,99,235])
-        assert near_color(pixel(page,302,100),[37,99,235])
+        # Circle edges are antialiased: check interior and aggregate coverage, not exact boundary RGB.
+        assert near_color(pixel(page,301,100),[37,99,235])
+        coverage = page.evaluate("""() => {
+            const rgba = editorCanvas.getContext('2d').getImageData(296,96,9,9).data;
+            let count=0;for(let i=0;i<rgba.length;i+=4) if(rgba[i] < 240 && rgba[i+1] < 240) count++;
+            return count;
+        }""")
+        assert 12 <= coverage <= 36, coverage
         # Native color input programmatic input event exercises real handler without OS dialog.
         page.locator("#editorColor").evaluate("(c) => {c.value='#8040a0';c.dispatchEvent(new Event('input',{bubbles:true}));}")
         stroke(page,[(350,100),(390,100)])

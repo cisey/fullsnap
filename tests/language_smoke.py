@@ -54,6 +54,7 @@ with tempfile.TemporaryDirectory(prefix='fullsnap-lang-') as tmp,sync_playwright
             assert_page(popup,lang);assert_page(empty,lang)
             assert assert_popup==message(lang,'btnCaptureFull'),assert_popup
             assert empty.locator('#pageTitle').inner_text()==message(lang,'imageNotFound')
+            assert empty.locator('#pdfLinksText').inner_text()==message(lang,'pdfLinksNone')
             assert popup.evaluate("async () => (await chrome.storage.local.get('uiLanguage')).uiLanguage")==lang
             popup.wait_for_function("async (expected) => (await chrome.action.getTitle({})) === expected",arg=message(lang,'actionTitle'))
             # Observe actual contextMenus.create calls on the real extension service worker,

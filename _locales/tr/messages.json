@@ -429,13 +429,13 @@
     "message": "Yaygın çerez ve onay pencerelerini yakalama sırasında geçici olarak gizler"
   },
   "titleMaskSensitive": {
-    "message": "Şifre, e-posta, telefon ve kart giriş alanlarını otomatik bulanıklaştırır"
+    "message": "Şifre, e-posta, telefon ve kart giriş alanlarını otomatik bulanıklaştırır; PDF bağlantılarını kapatır. Her hassas ayrıntıyı algılayamaz."
   },
   "titleWaitLazy": {
     "message": "Kaydırdıkça içerik yüklenen veya uzayan sayfalar için. Yakalama daha yavaş olur."
   },
   "titlePdfStamp": {
-    "message": "PDF'in altına sayfa adresini ve yakalama tarihini yazar (belge/kanıt için)"
+    "message": "PDF’in altına sayfa adresini (sorgu, parça ve kimlik bilgileri olmadan) ve yakalama tarihini yazar."
   },
   "titleFinishEarly": {
     "message": "Şimdiye kadar yakalanan bölümleri birleştirip kaydeder"
@@ -468,7 +468,7 @@
     "message": "Sürükleyerek kırp"
   },
   "titleEdBlur": {
-    "message": "Sürükleyerek bulanıklaştır (kişisel bilgi gizleme)"
+    "message": "Sürükleyerek pikselleştir; kesişen PDF bağlantıları kaldırılır. Paylaşmadan önce çıktıyı incele."
   },
   "titleEdArrow": {
     "message": "Ok çiz"
@@ -574,5 +574,29 @@
   },
   "edColorWhite": {
     "message": "Beyaz"
+  },
+  "optPdfLinks": {
+    "message": "PDF bağlantıları"
+  },
+  "titlePdfLinks": {
+    "message": "Tıklanabilir bağlantıları ekle; yalnız görsel içeren PDF için seçimi kaldır."
+  },
+  "pdfLinksLegacy": {
+    "message": "PDF bağlantıları kapalı (eski kayıt)"
+  },
+  "pdfLinksLegacyHint": {
+    "message": "Eski kayıtların maskeleme geçmişi bilinmiyor. Tıklanabilir bağlantılar için yeniden yakala."
+  },
+  "pdfLinksMasked": {
+    "message": "PDF bağlantıları kapalı (maskeleme)"
+  },
+  "pdfLinksMaskedHint": {
+    "message": "Otomatik maskeleme, gizli URL dışa aktarımını önlemek için PDF bağlantılarını kapatır."
+  },
+  "pdfLinksNone": {
+    "message": "PDF bağlantısı yok"
+  },
+  "pdfLinksNoneHint": {
+    "message": "Bu kayıtta PDF’e uygun tıklanabilir bağlantı yok."
   }
 }

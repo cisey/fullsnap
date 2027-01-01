@@ -16,6 +16,9 @@ const downloadWebpBtn = document.getElementById('downloadWebpBtn');
 const downloadPdfA4Btn = document.getElementById('downloadPdfA4Btn');
 const downloadPdfSingleBtn = document.getElementById('downloadPdfSingleBtn');
 const pdfStampCheck = document.getElementById('pdfStampCheck');
+const pdfLinksCheck = document.getElementById('pdfLinksCheck');
+const pdfLinksLabel = document.getElementById('pdfLinksLabel');
+const pdfLinksText = document.getElementById('pdfLinksText');
 const historyBtn = document.getElementById('historyBtn');
 const historyPanel = document.getElementById('historyPanel');
 const historyCloseBtn = document.getElementById('historyCloseBtn');
@@ -137,7 +140,7 @@ async function exportPdf(mode) {
       stamp: pdfStampCheck.checked
         ? { url: currentRecord.url || '', date: currentRecord.createdAt }
         : null,
-      links: currentRecord.links || []
+      links: pdfLinksCheck.checked ? exportablePdfLinks(currentRecord) : []
     });
     const pdfName = replaceExtension(currentRecord.filename, 'pdf');
     await triggerBlobDownload(pdfBlob, pdfName);
@@ -582,7 +585,7 @@ function drawScene(ctx, state, base, preview) {
     ctx.fill();
   });
 
-  const urlText = currentRecord && currentRecord.url ? currentRecord.url : '';
+  const urlText = currentRecord ? pdfDisplayUrl(currentRecord.url) : '';
   if (urlText) {
     ctx.fillStyle = isDarkWin ? '#94a3b8' : '#64748b';
     ctx.font = `600 ${Math.max(10, Math.round(12 * u))}px -apple-system, "Segoe UI", Roboto, sans-serif`;
@@ -888,6 +891,70 @@ async function makeThumbBlob(canvas) {
   return new Promise((resolve) => t.toBlob(resolve, 'image/jpeg', 0.7));
 }
 
+// Captures created before policy v1 have no record of automatic masks / editor blur.
+// They are intentionally image-only for PDF exports; original restoration stays explicit.
+function exportablePdfLinks(record) {
+  if (record?.pdfLinkPolicy !== 1 || record.pdfLinksDisabledReason) return [];
+  return Array.isArray(record.links) ? record.links : [];
+}
+
+function pdfLinksUnavailableReason(record) {
+  if (!record) return 'pdfLinksNone';
+  if (record.pdfLinkPolicy !== 1 || record.pdfLinksDisabledReason === 'legacy') return 'pdfLinksLegacy';
+  if (record.pdfLinksDisabledReason === 'mask') return 'pdfLinksMasked';
+  if (!exportablePdfLinks(record).length) return 'pdfLinksNone';
+  return null;
+}
+
+function updatePdfLinkControls(record, reset = false) {
+  const reason = pdfLinksUnavailableReason(record);
+  pdfLinksCheck.disabled = Boolean(reason);
+  if (reason || reset) pdfLinksCheck.checked = !reason;
+  pdfLinksText.textContent = t(reason || 'optPdfLinks');
+  pdfLinksLabel.title = t(reason ? reason + 'Hint' : 'titlePdfLinks');
+}
+
+// Geometry here uses the same base-image coordinate system as editor operations.
+// Suppress the entire annotation on a partial crop / any touch of a blur region,
+// not just the hidden part: a visible fragment must not carry the hidden URL.
+function editedPdfLinks(record, state, fm, baseWidth) {
+  const c = state.crop;
+  const crop = { x1: c.x, y1: c.y, x2: c.x + c.w, y2: c.y + c.h };
+  const intersects = (a, b) => a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+  const masks = state.ops.filter((op) => op.t === 'blur').map((op) => ({
+    // Outward pixel rounding + one-pixel margin is deliberately more conservative
+    // than pixelate()'s rounded integer bounds.
+    x1: Math.max(crop.x1, Math.floor(op.x) - 1),
+    y1: Math.max(crop.y1, Math.floor(op.y) - 1),
+    x2: Math.min(crop.x2, Math.ceil(op.x + op.w) + 1),
+    y2: Math.min(crop.y2, Math.ceil(op.y + op.h) + 1)
+  })).filter((b) => b.x2 > b.x1 && b.y2 > b.y1);
+  // A framed image has rounded lower corners; avoid annotating clipped corner pixels.
+  if (fm.frame !== 'none') {
+    const r = Math.round(12 * unitFor(baseWidth));
+    masks.push({ x1: crop.x1, y1: crop.y2 - r, x2: crop.x1 + r, y2: crop.y2 });
+    masks.push({ x1: crop.x2 - r, y1: crop.y2 - r, x2: crop.x2, y2: crop.y2 });
+  }
+
+  const kept = [];
+  const hiddenUrls = new Set();
+  for (const lk of exportablePdfLinks(record)) {
+    if (!lk || !isPdfLinkUrl(lk.url) || ![lk.x, lk.y, lk.w, lk.h].every(Number.isFinite) ||
+        lk.w < 2 || lk.h < 2) continue;
+    const b = { x1: lk.x, y1: lk.y, x2: lk.x + lk.w, y2: lk.y + lk.h };
+    if (!intersects(b, crop)) continue;
+    const clipped = b.x1 < crop.x1 || b.y1 < crop.y1 || b.x2 > crop.x2 || b.y2 > crop.y2;
+    if (clipped || masks.some((m) => intersects(b, m))) {
+      // Repeated occurrences of the same hidden target must not reintroduce its URI.
+      hiddenUrls.add(lk.url);
+      continue;
+    }
+    kept.push({ x: lk.x - c.x + fm.pad, y: lk.y - c.y + fm.pad + fm.barH,
+      w: lk.w, h: lk.h, url: lk.url });
+  }
+  return kept.filter((lk) => !hiddenUrls.has(lk.url));
+}
+
 async function applyEditor() {
   if (!ed || ed.saving) return;
   cancelDrag();
@@ -914,24 +981,9 @@ async function applyEditor() {
     if (!blob) throw localError('errSaveImage');
     const thumb = await makeThumbBlob(out);
 
-    let nextLinks = Array.isArray(currentRecord.links) ? currentRecord.links : null;
-    if (nextLinks && (c.x !== 0 || c.y !== 0 || c.w !== ed.base.width || c.h !== ed.base.height || fm.pad !== 0 || fm.barH !== 0)) {
-      nextLinks = nextLinks
-        .map((lk) => {
-          const lx1 = Math.max(0, lk.x - c.x);
-          const ly1 = Math.max(0, lk.y - c.y);
-          const lx2 = Math.min(c.w, lk.x + lk.w - c.x);
-          const ly2 = Math.min(c.h, lk.y + lk.h - c.y);
-          return {
-            x: lx1 + fm.pad,
-            y: ly1 + fm.pad + fm.barH,
-            w: lx2 - lx1,
-            h: ly2 - ly1,
-            url: lk.url
-          };
-        })
-        .filter((lk) => lk.w >= 2 && lk.h >= 2);
-    }
+    const nextLinks = editedPdfLinks(currentRecord, ed.state, fm, ed.base.width);
+    const disabledReason = currentRecord.pdfLinkPolicy !== 1
+      ? 'legacy' : currentRecord.pdfLinksDisabledReason || null;
 
     await updateCaptureRecord(currentRecord.id, {
       blob,
@@ -942,13 +994,17 @@ async function applyEditor() {
       sizeBytes: blob.size,
       thumb,
       links: nextLinks,
+      pdfLinkPolicy: 1,
+      pdfLinksDisabledReason: disabledReason,
       // İlk düzenlemede özgün görüntü saklanır; sonraki düzenlemelerde ilk özgün korunur
       original: currentRecord.original || {
         blob: currentParts[0].blob,
         width: currentRecord.width,
         height: currentRecord.height,
         sizeBytes: currentRecord.sizeBytes,
-        links: currentRecord.links || null
+        links: currentRecord.links || null,
+        pdfLinkPolicy: currentRecord.pdfLinkPolicy || null,
+        pdfLinksDisabledReason: currentRecord.pdfLinksDisabledReason || null
       },
       autoDownload: false
     });
@@ -985,7 +1041,9 @@ restoreBtn.addEventListener('click', async () => {
       height: o.height,
       sizeBytes: o.sizeBytes,
       thumb,
-      links: o.links !== undefined ? o.links : currentRecord.links,
+      links: o.links !== undefined ? o.links : [],
+      pdfLinkPolicy: o.pdfLinkPolicy === 1 ? 1 : null,
+      pdfLinksDisabledReason: o.pdfLinkPolicy === 1 ? (o.pdfLinksDisabledReason || null) : 'legacy',
       original: null
     });
     window.location.reload();
@@ -1161,6 +1219,7 @@ function showEmpty(text) {
 
 function updateRecordLanguage() {
   const record = currentRecord;
+  updatePdfLinkControls(record);
   if (!record) {
     pageTitleEl.textContent = t('imageNotFound');
     return;
@@ -1190,6 +1249,7 @@ onLanguageChange(() => {
 async function init() {
   await languageReady;
   pageTitleEl.removeAttribute('data-i18n');
+  updatePdfLinkControls(null, true);
   try {
     const prefs = await chrome.storage.local.get(['pdfStamp']);
     if (typeof prefs.pdfStamp === 'boolean') pdfStampCheck.checked = prefs.pdfStamp;
@@ -1228,6 +1288,7 @@ async function init() {
     }
 
     currentRecord = record;
+    updatePdfLinkControls(record, true);
     currentParts = getParts(record);
     if (typeof record.pdfStamp === 'boolean') pdfStampCheck.checked = record.pdfStamp;
     if (!historyPanel.classList.contains('hidden')) renderHistory();

@@ -72,7 +72,7 @@ Yakalama, birleştirme, düzenleme ve PDF üretimi tarayıcıda gerçekleşir. U
 | `storage` | Dil, biçim, kalite ve diğer kullanıcı tercihlerini hatırlamak |
 | `contextMenus` | Sağ tıklama menüsünden yakalamayı başlatmak |
 
-Otomatik maskeleme her hassas bilgiyi algılayamayabilir. Paylaşmadan önce çıktıdaki kişisel bilgileri ve PDF'ye eklenen bağlantı/adresi kontrol et. Orijinal yakalama yerel geçmişte saklanabilir.
+Otomatik maskeleme her hassas bilgiyi algılayamayabilir. Otomatik maskelemede PDF bağlantıları kapatılır; düzenleyicide bulanıklaştırılan veya kısmen kırpılan bağlantılar tamamen çıkarılır. 1.6.3 öncesi kayıtlarda maskeleme geçmişi bilinmediğinden PDF bağlantıları kapalıdır; yeniden yakalayarak bağlantıları kullanabilirsin. PDF bağlantıları seçeneğini kaldırarak yalnız görsel içeren bir PDF üretebilirsin. Adres damgasından ve yeni çerçeve adreslerinden sorgu, parça ve kimlik bilgileri çıkarılır; yol kısmı yine hassas olabilir. Pikselleştirme kesin redaksiyon değildir: paylaşmadan önce çıktıyı incele. Önceki dışa aktarımlar değişmez; orijinal yakalama yerel geçmişte saklanabilir ve Orijinale Dön ile eski içerik geri gelir.
 
 ### Sınırlamalar
 
@@ -160,7 +160,7 @@ Capture, stitching, editing and PDF generation take place in the browser. The ex
 | `storage` | Remember language, format, quality and other user preferences |
 | `contextMenus` | Start a capture from the right-click menu |
 
-Automatic masking may not detect all sensitive information. Before sharing, review personal details and any links/URLs included in the PDF. The original capture may remain in local history.
+Automatic masking may not detect all sensitive information. Automatic masking disables PDF links; editor blurring or partial cropping removes the affected link completely. Pre-1.6.3 captures have unknown masking history, so PDF links are disabled; capture again to use links. Uncheck PDF links for an image-only PDF. Query strings, fragments and credentials are removed from the optional address footer and newly drawn frame addresses, but paths can still be sensitive. Pixelation is not irreversible redaction: check the output before sharing. Previously exported files are unchanged; the original capture may remain in local history and Restore Original brings back the original content.
 
 ### Limitations
 

@@ -24,6 +24,29 @@ function fmtPt(num) {
   return Number(num.toFixed(2));
 }
 
+// Limit clickable PDF actions to the same schemes accepted by capture.
+function isPdfLinkUrl(url) {
+  if (typeof url !== 'string' || /[\u0000-\u0020\u007f]/.test(url)) return false;
+  try {
+    const u = new URL(url);
+    return ['http:', 'https:', 'mailto:'].includes(u.protocol)
+      && !u.username && !u.password;
+  } catch (_) {
+    return false;
+  }
+}
+
+// The optional stamp/frame address must not reintroduce query tokens or fragment data.
+function pdfDisplayUrl(value) {
+  try {
+    const u = new URL(value);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    return u.origin + u.pathname;
+  } catch (_) {
+    return '';
+  }
+}
+
 function escapePdfUri(url) {
   const encoded = String(url).trim()
     .replace(/[^\x21-\x7e]+/gu, (chunk) => encodeURIComponent(chunk))
@@ -56,7 +79,13 @@ function canvasToJpegBytes(canvas, quality = 0.92) {
  * (Eski biçim — sayfa nesnesinin kendisinde jpegBytes/pxWidth/... — de kabul edilir.)
  */
 function buildPdfBytes(pages) {
-  const normalized = pages.map((p) => (p.images ? p : {
+  const annotationIsValid = (lk) => lk && isPdfLinkUrl(lk.url)
+    && [lk.x1, lk.y1, lk.x2, lk.y2].every(Number.isFinite)
+    && lk.x2 > lk.x1 && lk.y2 > lk.y1;
+  const normalized = pages.map((p) => (p.images ? {
+    ...p,
+    links: Array.isArray(p.links) ? p.links.filter(annotationIsValid) : []
+  } : {
     pageW: p.pageW,
     pageH: p.pageH,
     images: [{
@@ -370,7 +399,7 @@ async function createPdfFromImageParts(parts, options = {}) {
 
   try {
     const pages = [];
-    const stampText = stamp ? (stamp.url || '') : '';
+    const stampText = stamp ? pdfDisplayUrl(stamp.url) : '';
     const stampDate = stamp ? formatStampDate(stamp.date || Date.now()) : '';
     const STAMP_PX_W = 1600;
 
@@ -425,7 +454,7 @@ async function createPdfFromImageParts(parts, options = {}) {
 
       const pageLinks = [];
       for (const lk of links) {
-        if (!lk || !lk.url || lk.w <= 0 || lk.h <= 0) continue;
+        if (!lk || !isPdfLinkUrl(lk.url) || ![lk.x, lk.y, lk.w, lk.h].every(Number.isFinite) || lk.w <= 0 || lk.h <= 0) continue;
         const x1 = lk.x * ptPerPx;
         const x2 = (lk.x + lk.w) * ptPerPx;
         const y2 = pageH - lk.y * ptPerPx;
@@ -521,7 +550,7 @@ async function createPdfFromImageParts(parts, options = {}) {
         const yEnd = bounds[k + 1];
         const pageLinks = [];
         for (const lk of links) {
-          if (!lk || !lk.url || lk.w <= 0 || lk.h <= 0) continue;
+          if (!lk || !isPdfLinkUrl(lk.url) || ![lk.x, lk.y, lk.w, lk.h].every(Number.isFinite) || lk.w <= 0 || lk.h <= 0) continue;
           const ly1 = Math.max(lk.y, y0);
           const ly2 = Math.min(lk.y + lk.h, yEnd);
           if (ly2 - ly1 < 2) continue;

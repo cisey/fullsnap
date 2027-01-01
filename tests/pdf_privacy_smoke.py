@@ -197,6 +197,17 @@ with tempfile.TemporaryDirectory(prefix='fullsnap-privacy-') as profile, sync_pl
         for mode in ('single','a4'):
             check_pdf(download_pdf(page,mode),set())
         print('PASS actual background finalizer with auto-mask discards supplied URLs and exports no annotations')
+        result=worker.evaluate("""async links => {
+          const c=new OffscreenCanvas(400,600);
+          const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,400,600);
+          return await finalizeAndOpenViewer({canvas:c,links,tab:{title:'Synthetic ordinary',url:'https://example.invalid'},format:'png',quality:.9,autoDownload:false,maskSensitive:false,truncated:false});
+        }""",LINKS)
+        open_record(page,ext,result['id'])
+        assert page.evaluate("currentRecord.pdfLinkPolicy===1 && currentRecord.pdfLinksDisabledReason===null")
+        assert page.locator('#pdfLinksCheck').is_checked()
+        check_pdf(download_pdf(page,'single'),{MASK_URL,CROP_URL,OUTSIDE_URL,GOOD_URL,MAIL_URL,EDGE_URL})
+        check_pdf(download_pdf(page,'a4'),{MASK_URL,CROP_URL,OUTSIDE_URL,GOOD_URL,MAIL_URL,EDGE_URL})
+        print('PASS actual ordinary background finalizer retains valid clickable PDF annotations')
         assert not errors,errors
     finally:
         ctx.close()

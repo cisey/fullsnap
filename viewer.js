@@ -1219,11 +1219,11 @@ function showEmpty(text) {
 
 function updateRecordLanguage() {
   const record = currentRecord;
+  updatePdfLinkControls(record);
   if (!record) {
     pageTitleEl.textContent = t('imageNotFound');
     return;
   }
-  updatePdfLinkControls(record);
   document.title = `${record.title} — FullSnap`;
   pageTitleEl.textContent = record.title;
   const displayFormat = record.outputFormat === 'pdf-single'
@@ -1249,6 +1249,7 @@ onLanguageChange(() => {
 async function init() {
   await languageReady;
   pageTitleEl.removeAttribute('data-i18n');
+  updatePdfLinkControls(null, true);
   try {
     const prefs = await chrome.storage.local.get(['pdfStamp']);
     if (typeof prefs.pdfStamp === 'boolean') pdfStampCheck.checked = prefs.pdfStamp;

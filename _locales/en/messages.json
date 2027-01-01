@@ -429,13 +429,13 @@
     "message": "Temporarily hides common cookie and consent banners during capture"
   },
   "titleMaskSensitive": {
-    "message": "Automatically blurs password, email, phone, and card input fields"
+    "message": "Automatically blurs password, email, phone and card input fields; disables PDF link annotations. It cannot detect every sensitive detail."
   },
   "titleWaitLazy": {
     "message": "For pages that load or grow while scrolling. Capture will be slower."
   },
   "titlePdfStamp": {
-    "message": "Adds page URL and capture date at the bottom of the PDF"
+    "message": "Adds page URL (without query, fragment or credentials) and capture date at the bottom of the PDF."
   },
   "titleFinishEarly": {
     "message": "Stitches and saves the sections captured so far"
@@ -468,7 +468,7 @@
     "message": "Drag to crop"
   },
   "titleEdBlur": {
-    "message": "Drag to blur (hide sensitive info)"
+    "message": "Drag to pixelate an area; intersecting PDF link annotations are removed. Review the output before sharing."
   },
   "titleEdArrow": {
     "message": "Draw arrow"
@@ -574,5 +574,29 @@
   },
   "edColorWhite": {
     "message": "White"
+  },
+  "optPdfLinks": {
+    "message": "PDF links"
+  },
+  "titlePdfLinks": {
+    "message": "Include clickable links; uncheck for an image-only PDF."
+  },
+  "pdfLinksLegacy": {
+    "message": "PDF links off (older capture)"
+  },
+  "pdfLinksLegacyHint": {
+    "message": "Old captures have no masking history. Capture again for clickable links."
+  },
+  "pdfLinksMasked": {
+    "message": "PDF links off (auto-mask)"
+  },
+  "pdfLinksMaskedHint": {
+    "message": "Automatic masking disables link annotations to prevent hidden URLs being exported."
+  },
+  "pdfLinksNone": {
+    "message": "No PDF links"
+  },
+  "pdfLinksNoneHint": {
+    "message": "There are no eligible clickable links in this capture."
   }
 }

@@ -1097,7 +1097,7 @@ async function captureDocumentRect(tab, rect, opts) {
     try {
       const [{ result }] = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        args: [true, false],
+        args: [!maskSensitive, false],
         func: collectPageElementsInPage
       });
       pageData = result;
@@ -1200,7 +1200,7 @@ async function captureDocumentRect(tab, rect, opts) {
   try {
     const [{ result }] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      args: [true, false],
+      args: [!maskSensitive, false],
       func: collectPageElementsInPage
     });
     pageData = result;
@@ -1354,6 +1354,7 @@ async function handleCapture(options = {}) {
         quality,
         autoDownload,
         pdfStamp: pdfStampEnabled,
+        maskSensitive,
         filenamePattern,
         truncated: false
       });
@@ -1375,7 +1376,7 @@ async function handleCapture(options = {}) {
       try {
         const [{ result }] = await chrome.scripting.executeScript({
           target: { tabId: tab.id },
-          args: [true, false],
+          args: [!maskSensitive, false],
           func: collectPageElementsInPage
         });
         pageData = result;
@@ -1411,6 +1412,7 @@ async function handleCapture(options = {}) {
         quality,
         autoDownload,
         pdfStamp: pdfStampEnabled,
+        maskSensitive,
         filenamePattern,
         truncated: false
       });
@@ -1848,7 +1850,7 @@ async function handleCapture(options = {}) {
     try {
       const [{ result: rawPageData }] = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        args: [500],
+        args: [maskSensitive ? 0 : 500],
         func: (maxLinks) => {
           const state = window.__tsCaptureState;
           if (state && Array.isArray(state.hiddenFixedElements)) {
@@ -1946,6 +1948,7 @@ async function handleCapture(options = {}) {
       quality,
       autoDownload,
       pdfStamp: pdfStampEnabled,
+      maskSensitive,
       filenamePattern,
       truncated: wasTruncated,
       partial: finishedEarly
@@ -2052,7 +2055,7 @@ async function canvasToPart(canvas, info) {
 }
 
 // Tek canvas (görünür alan / seçili alan) veya hazır parça listesi (tam sayfa) ile önizleme sekmesini açar
-async function finalizeAndOpenViewer({ canvas, parts, thumb, links = null, tab, format, quality, autoDownload, pdfStamp = false, filenamePattern = 'title-date', truncated, partial = false }) {
+async function finalizeAndOpenViewer({ canvas, parts, thumb, links = null, tab, format, quality, autoDownload, pdfStamp = false, maskSensitive = false, filenamePattern = 'title-date', truncated, partial = false }) {
   throwIfCancelled();
   sendProgress(96, 'statusPreparingFile');
 
@@ -2083,7 +2086,11 @@ async function finalizeAndOpenViewer({ canvas, parts, thumb, links = null, tab, 
     ext,
     quality: safeQuality,
     thumb: thumb || null,
-    links: Array.isArray(links) && links.length > 0 ? links : undefined,
+    // Automatic masking does not establish which anchor metadata is safe.
+    // Do not store any link annotations for this capture, even if a caller collected them.
+    links: !maskSensitive && Array.isArray(links) && links.length > 0 ? links : [],
+    pdfLinkPolicy: 1,
+    pdfLinksDisabledReason: maskSensitive ? 'mask' : null,
     outputFormat: format,
     filename,
     title: tab.title || t('untitledPage'),

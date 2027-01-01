@@ -298,6 +298,8 @@ const edApplyBtn = document.getElementById('edApplyBtn');
 const edCancelBtn = document.getElementById('edCancelBtn');
 const editorTools = document.getElementById('editorTools');
 const editorSizes = document.getElementById('editorSizes');
+const editorPalette = document.getElementById('editorPalette');
+const editorZoom = document.getElementById('editorZoom');
 const editorFrameSelect = document.getElementById('editorFrameSelect');
 
 let ed = null; // { base, state: { crop, ops, frame }, undo: [], redo: [], tool, size, color, drag }
@@ -423,6 +425,25 @@ function drawOp(ctx, op, crop, baseU, offset = { x: 0, y: 0 }) {
     ctx.restore();
   } else if (op.t === 'magnifier') {
     drawMagnifier(ctx, crop, op, u, offset);
+  } else if (op.t === 'pen') {
+    const points = op.points;
+    if (!points.length) return;
+    ctx.save();
+    ctx.strokeStyle = op.color;
+    ctx.fillStyle = op.color;
+    ctx.lineWidth = 3.5 * u;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (points.length === 1) {
+      ctx.arc(points[0].x, points[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+      ctx.stroke();
+    }
+    ctx.restore();
   } else if (op.t === 'box') {
     ctx.save();
     ctx.strokeStyle = op.color;
@@ -606,12 +627,13 @@ function renderEditor() {
   let preview = null;
   const d = ed.drag;
   if (d) {
-    const col = ed.color;
-    const sz = ed.size;
-    if (ed.tool === 'arrow') preview = { t: 'arrow', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color: col, size: sz };
-    else if (ed.tool === 'box') preview = { t: 'box', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color: col, size: sz };
-    else if (ed.tool === 'highlight') preview = { t: 'highlight', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color: col, size: sz };
-    else if (ed.tool === 'magnifier') {
+    const col = d.color;
+    const sz = d.size;
+    if (d.tool === 'pen') preview = { t: 'pen', points: d.points, color: col, size: sz };
+    else if (d.tool === 'arrow') preview = { t: 'arrow', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color: col, size: sz };
+    else if (d.tool === 'box') preview = { t: 'box', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color: col, size: sz };
+    else if (d.tool === 'highlight') preview = { t: 'highlight', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color: col, size: sz };
+    else if (d.tool === 'magnifier') {
       const r = Math.max(30 * unitFor(ed.base.width) * sz, Math.hypot(d.x2 - d.x1, d.y2 - d.y1));
       preview = { t: 'magnifier', cx: d.x1, cy: d.y1, r, zoom: 2, color: col, size: sz };
     }
@@ -619,12 +641,12 @@ function renderEditor() {
   drawScene(ctx, ed.state, ed.base, preview);
 
   // Kırpma ve bulanıklaştırma için seçim çerçevesi (kesikli çizgi)
-  if (d && (ed.tool === 'crop' || ed.tool === 'blur')) {
+  if (d && (d.tool === 'crop' || d.tool === 'blur')) {
     const u = unitFor(ed.base.width);
     ctx.save();
     ctx.setLineDash([8 * u, 6 * u]);
     ctx.lineWidth = 2 * u;
-    ctx.strokeStyle = ed.tool === 'crop' ? '#2563eb' : '#f59e0b';
+    ctx.strokeStyle = d.tool === 'crop' ? '#2563eb' : '#f59e0b';
     ctx.strokeRect(
       fm.pad + Math.min(d.x1, d.x2) - c.x,
       fm.pad + fm.barH + Math.min(d.y1, d.y2) - c.y,
@@ -640,6 +662,54 @@ function renderEditor() {
   edRedoBtn.disabled = ed.redo.length === 0;
 }
 
+let editorRenderFrame = 0;
+function scheduleEditorRender() {
+  if (!editorRenderFrame) editorRenderFrame = requestAnimationFrame(() => {
+    editorRenderFrame = 0;
+    renderEditor();
+  });
+}
+
+function cancelDrag() {
+  if (!ed?.drag) return false;
+  const pointerId = ed.drag.pointerId;
+  ed.drag = null;
+  if (editorCanvas.hasPointerCapture(pointerId)) editorCanvas.releasePointerCapture(pointerId);
+  renderEditor();
+  return true;
+}
+
+function setPressed(container, selector, predicate) {
+  container.querySelectorAll(selector).forEach(button => {
+    const active = predicate(button);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function setEditorColor(color) {
+  if (!ed || ed.saving) return;
+  ed.color = color;
+  editorColor.value = color;
+  setPressed(editorPalette, '[data-color]', b => b.dataset.color === color.toLowerCase());
+}
+
+function selectEditorTool(tool) {
+  if (!ed || ed.saving) return;
+  cancelDrag();
+  ed.tool = tool;
+  setPressed(editorTools, '[data-tool]', b => b.dataset.tool === tool);
+  if (tool === 'highlight' && ed.color.toLowerCase() === '#ef4444')
+    setEditorColor('#facc15');
+}
+
+function setEditorZoom(zoom) {
+  if (!ed || ed.saving) return;
+  cancelDrag();
+  editorCanvas.classList.toggle('actual', zoom === 'actual');
+  setPressed(editorZoom, '[data-ed-zoom]', b => b.dataset.edZoom === zoom);
+}
+
 function edPushUndo() {
   ed.undo.push(JSON.stringify(ed.state));
   if (ed.undo.length > 100) ed.undo.shift();
@@ -647,14 +717,14 @@ function edPushUndo() {
 }
 
 function edUndo() {
-  if (!ed || ed.undo.length === 0) return;
+  if (!ed || ed.saving || cancelDrag() || ed.undo.length === 0) return;
   ed.redo.push(JSON.stringify(ed.state));
   ed.state = JSON.parse(ed.undo.pop());
   renderEditor();
 }
 
 function edRedo() {
-  if (!ed || ed.redo.length === 0) return;
+  if (!ed || ed.saving || cancelDrag() || ed.redo.length === 0) return;
   ed.undo.push(JSON.stringify(ed.state));
   ed.state = JSON.parse(ed.redo.pop());
   renderEditor();
@@ -686,25 +756,22 @@ async function openEditor() {
       state: { crop: { x: 0, y: 0, w: base.width, h: base.height }, ops: [], frame: 'none' },
       undo: [],
       redo: [],
-      tool: 'arrow',
+      tool: 'pen',
       size: 1,
       color: editorColor.value,
       drag: null
     };
-    editorTools.querySelectorAll('[data-tool]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.tool === ed.tool);
-    });
-    if (editorSizes) {
-      editorSizes.querySelectorAll('[data-size]').forEach((b) => {
-        b.classList.toggle('active', Number(b.dataset.size) === ed.size);
-      });
-    }
+    selectEditorTool('pen');
+    setPressed(editorSizes, '[data-size]', b => Number(b.dataset.size) === ed.size);
+    setEditorColor(ed.color);
+    setEditorZoom('fit');
     if (editorFrameSelect) editorFrameSelect.value = 'none';
     document.body.classList.add('editing');
     stageEl.classList.add('hidden');
     editorEl.classList.remove('hidden');
     toggleHistory(false);
     renderEditor();
+    editorTools.querySelector('[data-tool=pen]').focus();
   } catch (err) {
     showToast(t('errEditorOpen'), true);
   }
@@ -777,13 +844,33 @@ function openInlineTextBox(clientX, clientY, imgX, imgY) {
   requestAnimationFrame(() => ta.focus());
 }
 
+function hasEditorChanges() {
+  if (!ed) return false;
+  const c = ed.state.crop;
+  return ed.state.ops.length > 0 || ed.state.frame !== 'none' ||
+    c.x !== 0 || c.y !== 0 || c.w !== ed.base.width || c.h !== ed.base.height;
+}
+
+function discardEditor() {
+  if (!ed || ed.saving) return;
+  cancelDrag();
+  if (ed.textBox?.el.value.trim() || hasEditorChanges()) {
+    if (!window.confirm(t('confirmDiscardEdit'))) return;
+  }
+  closeEditor();
+}
+
 function closeEditor() {
+  cancelDrag();
   closeActiveTextBox();
+  if (editorRenderFrame) cancelAnimationFrame(editorRenderFrame);
+  editorRenderFrame = 0;
   if (ed && ed.base) ed.base.close();
   ed = null;
   document.body.classList.remove('editing');
   editorEl.classList.add('hidden');
   stageEl.classList.remove('hidden');
+  editBtn.focus();
 }
 
 async function makeThumbBlob(canvas) {
@@ -802,15 +889,17 @@ async function makeThumbBlob(canvas) {
 }
 
 async function applyEditor() {
-  if (!ed) return;
+  if (!ed || ed.saving) return;
+  cancelDrag();
+  if (ed.textBox) ed.textBox.commit();
   const c = ed.state.crop;
-  const hasFrame = (ed.state.frame || 'none') !== 'none';
-  const changed = ed.state.ops.length > 0 || hasFrame || c.w !== ed.base.width || c.h !== ed.base.height;
-  if (!changed) {
+  if (!hasEditorChanges()) {
     closeEditor();
     return;
   }
+  ed.saving = true;
   edApplyBtn.disabled = true;
+  edCancelBtn.disabled = true;
   try {
     const fm = getFrameMetrics(ed.state, ed.base);
     const out = document.createElement('canvas');
@@ -866,7 +955,9 @@ async function applyEditor() {
     // Düzenlenmiş görüntüyü yeniden yükle
     window.location.reload();
   } catch (err) {
+    ed.saving = false;
     edApplyBtn.disabled = false;
+    edCancelBtn.disabled = false;
     showToast(localizedErrorMessage(err,'errApplyFailed'),true);
   }
 }
@@ -904,45 +995,47 @@ restoreBtn.addEventListener('click', async () => {
   }
 });
 edApplyBtn.addEventListener('click', applyEditor);
-edCancelBtn.addEventListener('click', closeEditor);
+edCancelBtn.addEventListener('click', discardEditor);
 edUndoBtn.addEventListener('click', edUndo);
 edRedoBtn.addEventListener('click', edRedo);
 
 editorTools.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-tool]');
-  if (!btn || !ed) return;
-  ed.tool = btn.dataset.tool;
-  editorTools.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('active', b === btn));
-  if (ed.tool === 'highlight' && ed.color.toLowerCase() === '#ef4444') {
-    ed.color = '#facc15';
-    editorColor.value = '#facc15';
-  }
+  if (btn) selectEditorTool(btn.dataset.tool);
 });
 
 if (editorSizes) {
   editorSizes.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-size]');
-    if (!btn || !ed) return;
+    if (!btn || !ed || ed.saving) return;
+    cancelDrag();
     ed.size = Number(btn.dataset.size) || 1;
-    editorSizes.querySelectorAll('[data-size]').forEach((b) => b.classList.toggle('active', b === btn));
+    setPressed(editorSizes, '[data-size]', b => b === btn);
   });
 }
 
 if (editorFrameSelect) {
   editorFrameSelect.addEventListener('change', () => {
-    if (!ed) return;
+    if (!ed || ed.saving) return;
+    cancelDrag();
     edPushUndo();
     ed.state.frame = editorFrameSelect.value || 'none';
     renderEditor();
   });
 }
 
-editorColor.addEventListener('input', () => {
-  if (ed) ed.color = editorColor.value;
+editorColor.addEventListener('input', () => setEditorColor(editorColor.value));
+editorPalette.addEventListener('click', e => {
+  const swatch = e.target.closest('[data-color]');
+  if (swatch) setEditorColor(swatch.dataset.color);
+});
+editorZoom.addEventListener('click', e => {
+  const button = e.target.closest('[data-ed-zoom]');
+  if (button) setEditorZoom(button.dataset.edZoom);
 });
 
 editorCanvas.addEventListener('pointerdown', (e) => {
-  if (!ed || e.button !== 0) return;
+  if (!ed || ed.saving || ed.drag || !e.isPrimary || e.button !== 0) return;
   if (ed.textBox) {
     ed.textBox.commit();
     return;
@@ -950,34 +1043,52 @@ editorCanvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   const p = edPoint(e);
   editorCanvas.setPointerCapture(e.pointerId);
-  ed.drag = { x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+  ed.drag = {
+    pointerId: e.pointerId, tool: ed.tool, color: ed.color, size: ed.size,
+    x1: p.x, y1: p.y, x2: p.x, y2: p.y, points: [p]
+  };
   renderEditor();
 });
 
+function appendPenPoint(drag, point) {
+  const last = drag.points[drag.points.length - 1];
+  if (last.x !== point.x || last.y !== point.y) drag.points.push(point);
+}
+
 editorCanvas.addEventListener('pointermove', (e) => {
-  if (!ed || !ed.drag) return;
+  if (!ed?.drag || ed.drag.pointerId !== e.pointerId) return;
   const p = edPoint(e);
-  ed.drag.x2 = p.x;
-  ed.drag.y2 = p.y;
-  renderEditor();
+  const d = ed.drag;
+  d.x2 = p.x;
+  d.y2 = p.y;
+  if (d.tool === 'pen') {
+    for (const event of e.getCoalescedEvents?.() || []) appendPenPoint(d, edPoint(event));
+    appendPenPoint(d, p);
+  }
+  scheduleEditorRender();
 });
 
 editorCanvas.addEventListener('pointerup', (e) => {
-  if (!ed || !ed.drag) return;
+  if (!ed?.drag || ed.drag.pointerId !== e.pointerId) return;
   const p = edPoint(e);
   const d = ed.drag;
   d.x2 = p.x;
   d.y2 = p.y;
   ed.drag = null;
+  if (editorCanvas.hasPointerCapture(e.pointerId)) editorCanvas.releasePointerCapture(e.pointerId);
 
   const x = Math.min(d.x1, d.x2);
   const y = Math.min(d.y1, d.y2);
   const w = Math.abs(d.x2 - d.x1);
   const h = Math.abs(d.y2 - d.y1);
-  const color = ed.color;
-  const tool = ed.tool;
+  const color = d.color;
+  const tool = d.tool;
 
-  if (tool === 'crop') {
+  if (tool === 'pen') {
+    appendPenPoint(d, p);
+    edPushUndo();
+    ed.state.ops.push({ t: 'pen', points: d.points, color, size: d.size });
+  } else if (tool === 'crop') {
     if (w >= 16 && h >= 16) {
       edPushUndo();
       ed.state.crop = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
@@ -990,49 +1101,54 @@ editorCanvas.addEventListener('pointerup', (e) => {
   } else if (tool === 'box') {
     if (w >= 6 && h >= 6) {
       edPushUndo();
-      ed.state.ops.push({ t: 'box', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color, size: ed.size });
+      ed.state.ops.push({ t: 'box', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color, size: d.size });
     }
   } else if (tool === 'highlight') {
     if (w >= 6 && h >= 6) {
       edPushUndo();
-      ed.state.ops.push({ t: 'highlight', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color, size: ed.size });
+      ed.state.ops.push({ t: 'highlight', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color, size: d.size });
     }
   } else if (tool === 'magnifier') {
-    const r = Math.max(30 * unitFor(ed.base.width) * ed.size, Math.hypot(w, h));
+    const r = Math.max(30 * unitFor(ed.base.width) * d.size, Math.hypot(w, h));
     edPushUndo();
-    ed.state.ops.push({ t: 'magnifier', cx: d.x1, cy: d.y1, r, zoom: 2, color, size: ed.size });
+    ed.state.ops.push({ t: 'magnifier', cx: d.x1, cy: d.y1, r, zoom: 2, color, size: d.size });
   } else if (tool === 'arrow') {
     if (Math.hypot(w, h) >= 10) {
       edPushUndo();
-      ed.state.ops.push({ t: 'arrow', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color, size: ed.size });
+      ed.state.ops.push({ t: 'arrow', x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color, size: d.size });
     }
   } else if (tool === 'text') {
     openInlineTextBox(e.clientX, e.clientY, d.x1, d.y1);
   } else if (tool === 'step') {
     const n = ed.state.ops.filter((o) => o.t === 'step').length + 1;
     edPushUndo();
-    ed.state.ops.push({ t: 'step', x: d.x1, y: d.y1, n, color, size: ed.size });
+    ed.state.ops.push({ t: 'step', x: d.x1, y: d.y1, n, color, size: d.size });
   }
   renderEditor();
 });
 
-editorCanvas.addEventListener('pointercancel', () => {
-  if (!ed) return;
-  ed.drag = null;
-  renderEditor();
-});
+function cancelMatchingPointer(e) {
+  if (ed?.drag && ed.drag.pointerId === e.pointerId) cancelDrag();
+}
+editorCanvas.addEventListener('pointercancel', cancelMatchingPointer);
+editorCanvas.addEventListener('lostpointercapture', cancelMatchingPointer);
 
 window.addEventListener('keydown', (e) => {
-  if (!ed) return;
+  if (!ed || ed.saving) return;
   const mod = e.ctrlKey || e.metaKey;
+  if (e.target instanceof HTMLElement && (e.target.matches('input, textarea, select') || e.target.isContentEditable)) return;
   if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') {
     e.preventDefault();
     edUndo();
   } else if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
     e.preventDefault();
     edRedo();
+  } else if (!mod && !e.altKey && e.key.toLowerCase() === 'p') {
+    e.preventDefault();
+    selectEditorTool('pen');
   } else if (e.key === 'Escape') {
-    closeEditor();
+    e.preventDefault();
+    if (!cancelDrag()) discardEditor();
   }
 });
 

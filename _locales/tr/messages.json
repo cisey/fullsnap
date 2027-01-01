@@ -532,5 +532,47 @@
   },
   "errLanguageSave": {
     "message": "Dil tercihi kaydedilemedi."
+  },
+  "edPen": {
+    "message": "Kalem"
+  },
+  "titleEdPen": {
+    "message": "Serbest çizim (P)"
+  },
+  "edGroupDraw": {
+    "message": "Çizim araçları"
+  },
+  "edGroupImage": {
+    "message": "Görüntü işlemleri"
+  },
+  "edGroupHistory": {
+    "message": "Geri alma ve yineleme"
+  },
+  "edZoom": {
+    "message": "Yakınlaştırma"
+  },
+  "edCustomColor": {
+    "message": "Özel renk"
+  },
+  "confirmDiscardEdit": {
+    "message": "Uygulanmamış düzenlemeler silinsin mi?"
+  },
+  "edColorRed": {
+    "message": "Kırmızı"
+  },
+  "edColorBlue": {
+    "message": "Mavi"
+  },
+  "edColorGreen": {
+    "message": "Yeşil"
+  },
+  "edColorYellow": {
+    "message": "Sarı"
+  },
+  "edColorBlack": {
+    "message": "Siyah"
+  },
+  "edColorWhite": {
+    "message": "Beyaz"
   }
 }

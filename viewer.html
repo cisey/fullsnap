@@ -63,35 +63,55 @@
 
   <section id="editor" class="editor hidden">
     <div class="editor-bar">
-      <div class="editor-tools" id="editorTools">
-        <button class="tool-btn" data-tool="crop" title="Sürükleyerek kırp" data-i18n="edCrop" data-i18n-title="titleEdCrop">Kırp</button>
-        <button class="tool-btn" data-tool="blur" title="Sürükleyerek bulanıklaştır (kişisel bilgi gizleme)" data-i18n="edBlur" data-i18n-title="titleEdBlur">Bulanıklaştır</button>
-        <button class="tool-btn active" data-tool="arrow" title="Ok çiz" data-i18n="edArrow" data-i18n-title="titleEdArrow">Ok</button>
-        <button class="tool-btn" data-tool="box" title="Kutu çiz" data-i18n="edBox" data-i18n-title="titleEdBox">Kutu</button>
-        <button class="tool-btn" data-tool="highlight" title="Metin veya bölge vurgula" data-i18n="edHighlight" data-i18n-title="titleEdHighlight">Fosforlu</button>
-        <button class="tool-btn" data-tool="magnifier" title="Sürükleyerek 2x büyüteç merceği ekle" data-i18n="edMagnifier" data-i18n-title="titleEdMagnifier">Büyüteç</button>
-        <button class="tool-btn" data-tool="text" title="Tıklayıp metin ekle" data-i18n="edText" data-i18n-title="titleEdText">Metin</button>
-        <button class="tool-btn" data-tool="step" title="Tıkladıkça 1, 2, 3 numara ekle" data-i18n="edStep" data-i18n-title="titleEdStep">Adım No</button>
+      <div class="editor-tool-groups" id="editorTools">
+        <div class="editor-tools" role="group" data-i18n-aria-label="edGroupDraw">
+          <button class="tool-btn active" aria-pressed="true" data-tool="pen" title="Serbest çizim (P)" data-i18n="edPen" data-i18n-title="titleEdPen">Kalem</button>
+          <button class="tool-btn" aria-pressed="false" data-tool="arrow" title="Ok çiz" data-i18n="edArrow" data-i18n-title="titleEdArrow">Ok</button>
+          <button class="tool-btn" aria-pressed="false" data-tool="box" title="Kutu çiz" data-i18n="edBox" data-i18n-title="titleEdBox">Kutu</button>
+          <button class="tool-btn" aria-pressed="false" data-tool="highlight" title="Metin veya bölge vurgula" data-i18n="edHighlight" data-i18n-title="titleEdHighlight">Fosforlu</button>
+          <button class="tool-btn" aria-pressed="false" data-tool="text" title="Tıklayıp metin ekle" data-i18n="edText" data-i18n-title="titleEdText">Metin</button>
+          <button class="tool-btn" aria-pressed="false" data-tool="step" title="Tıkladıkça 1, 2, 3 numara ekle" data-i18n="edStep" data-i18n-title="titleEdStep">Adım No</button>
+        </div>
+        <div class="editor-tools" role="group" data-i18n-aria-label="edGroupImage">
+          <button class="tool-btn" aria-pressed="false" data-tool="crop" title="Sürükleyerek kırp" data-i18n="edCrop" data-i18n-title="titleEdCrop">Kırp</button>
+          <button class="tool-btn" aria-pressed="false" data-tool="blur" title="Sürükleyerek bulanıklaştır (kişisel bilgi gizleme)" data-i18n="edBlur" data-i18n-title="titleEdBlur">Bulanıklaştır</button>
+          <button class="tool-btn" aria-pressed="false" data-tool="magnifier" title="Sürükleyerek 2x büyüteç merceği ekle" data-i18n="edMagnifier" data-i18n-title="titleEdMagnifier">Büyüteç</button>
+        </div>
       </div>
-      <div class="editor-tools" id="editorSizes" title="Çizgi ve yazı boyutu" data-i18n-title="titleEdSizes">
-        <button class="tool-btn" data-size="0.75" data-i18n="edSizeSmall">İnce</button>
-        <button class="tool-btn active" data-size="1" data-i18n="edSizeMedium">Orta</button>
-        <button class="tool-btn" data-size="1.5" data-i18n="edSizeLarge">Kalın</button>
+      <div class="editor-tools" id="editorSizes" role="group" data-i18n-aria-label="titleEdSizes" title="Çizgi ve yazı boyutu" data-i18n-title="titleEdSizes">
+        <button class="tool-btn" aria-pressed="false" data-size="0.75" data-i18n="edSizeSmall">İnce</button>
+        <button class="tool-btn active" aria-pressed="true" data-size="1" data-i18n="edSizeMedium">Orta</button>
+        <button class="tool-btn" aria-pressed="false" data-size="1.5" data-i18n="edSizeLarge">Kalın</button>
       </div>
-      <label class="editor-color" title="Renk" data-i18n-title="titleEdColor">
-        <input type="color" id="editorColor" value="#ef4444" />
-      </label>
-      <select id="editorFrameSelect" class="editor-select" title="Sunum çerçevesi (Mockup)" data-i18n-title="titleEdFrame">
+      <div class="editor-tools editor-palette" id="editorPalette" role="group" data-i18n-aria-label="titleEdColor">
+        <button class="color-swatch" data-color="#ef4444" style="--swatch:#ef4444" aria-pressed="true" data-i18n-title="edColorRed" data-i18n-aria-label="edColorRed"></button>
+        <button class="color-swatch" data-color="#2563eb" style="--swatch:#2563eb" aria-pressed="false" data-i18n-title="edColorBlue" data-i18n-aria-label="edColorBlue"></button>
+        <button class="color-swatch" data-color="#16a34a" style="--swatch:#16a34a" aria-pressed="false" data-i18n-title="edColorGreen" data-i18n-aria-label="edColorGreen"></button>
+        <button class="color-swatch" data-color="#facc15" style="--swatch:#facc15" aria-pressed="false" data-i18n-title="edColorYellow" data-i18n-aria-label="edColorYellow"></button>
+        <button class="color-swatch" data-color="#111827" style="--swatch:#111827" aria-pressed="false" data-i18n-title="edColorBlack" data-i18n-aria-label="edColorBlack"></button>
+        <button class="color-swatch" data-color="#ffffff" style="--swatch:#ffffff" aria-pressed="false" data-i18n-title="edColorWhite" data-i18n-aria-label="edColorWhite"></button>
+        <label class="editor-color" title="Özel renk" data-i18n-title="edCustomColor">
+          <input type="color" id="editorColor" value="#ef4444" data-i18n-aria-label="edCustomColor" />
+        </label>
+      </div>
+      <select id="editorFrameSelect" data-i18n-aria-label="titleEdFrame" class="editor-select" title="Sunum çerçevesi (Mockup)" data-i18n-title="titleEdFrame">
         <option value="none" selected data-i18n="frameNone">Çerçevesiz</option>
         <option value="dark" data-i18n="frameDark">Koyu Pencere</option>
         <option value="light" data-i18n="frameLight">Açık Pencere</option>
         <option value="gradient" data-i18n="frameGradient">Renkli Arka Plan</option>
       </select>
+      <div class="editor-tools" id="editorZoom" role="group" data-i18n-aria-label="edZoom">
+        <button class="tool-btn active" aria-pressed="true" data-ed-zoom="fit" data-i18n="viewerFit" data-i18n-title="titleFit">Sığdır</button>
+        <button class="tool-btn" aria-pressed="false" data-ed-zoom="actual" data-i18n="actualSize" data-i18n-title="titleActual">%100</button>
+      </div>
+      <div class="editor-tools" role="group" data-i18n-aria-label="edGroupHistory">
       <button id="edUndoBtn" class="tool-btn" title="Geri al (Ctrl+Z)" data-i18n="edUndo" data-i18n-title="titleEdUndo">Geri Al</button>
       <button id="edRedoBtn" class="tool-btn" title="Yinele (Ctrl+Y)" data-i18n="edRedo" data-i18n-title="titleEdRedo">Yinele</button>
-      <span class="editor-spacer"></span>
+      </div>
+      <div class="editor-actions">
       <button id="edCancelBtn" class="tool-btn" data-i18n="edCancel">Vazgeç</button>
       <button id="edApplyBtn" class="tool-btn primary" data-i18n="edApply">Uygula</button>
+      </div>
     </div>
     <div class="editor-stage">
       <canvas id="editorCanvas" class="editor-canvas"></canvas>
